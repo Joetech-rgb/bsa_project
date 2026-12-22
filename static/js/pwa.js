@@ -61,6 +61,6 @@
 
   var ua = navigator.userAgent || '';
   var ios = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
-  var safari = /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+  var safari = /safari/i.test(ua) && !/crios|fxios|edgios|gsa/i.test(ua);
   if (ios && safari) { window.addEventListener('load', function () { setTimeout(function () { show(false); }, 1500); }); }
 })();
