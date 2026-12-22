@@ -783,23 +783,13 @@
       row.appendChild(el('div', 'flex:1;', s));
       card.appendChild(row);
     });
-    if (isIOS && !inApp && navigator.share) {
-      var sh = el('button', 'width:100%;margin-top:6px;padding:13px;border:none;border-radius:10px;background:#d99a1b;color:#0b1f4d;font-weight:800;font-size:15px;cursor:pointer;', 'Open share menu');
-      sh.type = 'button';
-      sh.addEventListener('click', function () {
-        navigator.share({ title: 'BSA Door to Door', url: location.origin + '/' }).catch(function () {});
-      });
-      card.appendChild(sh);
-      card.appendChild(el('div', 'font-size:12.5px;color:#64748b;margin:6px 0 2px;',
-        'Apple does not let a website add itself to your home screen, so you finish it yourself with "Add to Home Screen".'));
-    }
     if (/localhost|127\.0\.0\.1|192\.168\.|^10\.|devtunnels\.ms|ngrok|trycloudflare|loca\.lt/i.test(location.hostname)) {
       card.appendChild(el('div', 'margin-top:12px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:12.5px;color:#92400e;',
         'You are on a test address (' + location.hostname + '). A shortcut made here stops working when the test address closes. Make it from your real website address.'));
     }
     var diag = el('div', 'margin-top:14px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:12.5px;color:#475569;');
     diag.appendChild(el('div', 'font-weight:700;margin-bottom:6px;color:#0b1f4d;', 'Checking your phone...'));
-    card.appendChild(diag);
+    if (!isIOS) card.appendChild(diag);
     diagnose(function (rows) {
       diag.textContent = '';
       diag.appendChild(el('div', 'font-weight:700;margin-bottom:6px;color:#0b1f4d;', 'Why one-tap install may not show'));
