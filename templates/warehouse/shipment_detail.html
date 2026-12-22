@@ -199,7 +199,7 @@
 </div>
 
 {% if request.GET.created and receipts %}
-<div id="postCreateModalOverlay" style="position:fixed; inset:0; background:rgba(10,22,40,0.55); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px;">
+<div id="postCreateModalOverlay" style="position:fixed; inset:0; background:rgba(10,22,40,0.55); z-index:1000; display:none; align-items:center; justify-content:center; padding:20px;">
   <div style="background:#ffffff; border-radius:14px; width:100%; max-width:440px; box-shadow:0 20px 60px rgba(10,22,40,0.25); padding:28px; position:relative;"><button type="button" onclick="window.location.href='{% url 'warehouse:shipment_list' %}';" style="position:absolute; top:14px; right:14px; background:#0b1f4d; color:#ffffff; border:none; padding:7px 20px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer;">OK</button>
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
       <i class="fas fa-check-circle" style="color:#16a34a; font-size:1.3rem;"></i>
