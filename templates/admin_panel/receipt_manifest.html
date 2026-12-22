@@ -80,7 +80,7 @@
   <div class="mf-list">
     {% for m in manifests %}
     <div class="mf-card">
-      <div class="mf-top"><span class="mf-no">Manifest {{ m.pk }}</span><span class="mf-pill" style="background:#0b1f4d14; color:#0b1f4d;">{{ m.receipt_count }} receipt{{ m.receipt_count|pluralize }}</span></div>
+      <div class="mf-top"><a class="mf-no" href="{% url 'manifest_detail' m.pk %}">Manifest {{ m.pk }} &rsaquo;</a><span class="mf-pill" style="background:#0b1f4d14; color:#0b1f4d;">{{ m.receipt_count }} receipt{{ m.receipt_count|pluralize }}</span></div>
       <div class="mf-line">Created {{ m.created_at|date:"d M Y" }} at {{ m.created_at|date:"H:i" }}{% if m.created_by %} by {{ m.created_by.get_full_name|default:m.created_by.username }}{% endif %}</div>
       {% if m.period_start or m.period_end %}<div class="mf-line">Period: {{ m.period_start|date:"d M Y"|default:"start" }} to {{ m.period_end|date:"d M Y"|default:"now" }}</div>{% endif %}
       <div class="mf-grid3">

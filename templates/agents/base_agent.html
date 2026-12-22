@@ -903,5 +903,15 @@
   });
 </script>
 {% block extra_js %}{% endblock %}
+<script>
+(function () {
+  var first = document.querySelector('.sidebar-link');
+  if (!first) return;
+  var a = document.createElement('a');
+  a.className = 'sidebar-link'; a.href = '{% url "manifest_list" %}'; a.textContent = 'Arrived Manifests';
+  first.parentNode.insertBefore(a, first.nextSibling);
+})();
+</script>
+{% include "admin_panel/_showmore.html" %}
 </body>
 </html>

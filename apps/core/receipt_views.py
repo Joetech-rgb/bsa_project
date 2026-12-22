@@ -128,6 +128,17 @@ def _is_staff_member(user):
     return user.is_active and (user.is_admin_user or (user.is_approved and (user.is_agent_user or user.is_warehouse_user)))
 
 
+def _manifest_rows(m):
+    rows = {}
+    for rec in m.receipts.select_related('shipment').order_by('pk'):
+        rows[rec.shipment_id] = (rec, rec.shipment)
+    return list(rows.values())
+
+
+def _base_for(user):
+    return 'agents/base_agent.html' if user.is_agent_user else 'admin_panel/base_admin.html'
+
+
 @never_cache
 @login_required(login_url=reverse_lazy('accounts:login'))
 def manifest_list(request):
@@ -135,7 +146,50 @@ def manifest_list(request):
     from apps.shipments.models import ReceiptManifest
     if not _is_staff_member(request.user):
         raise PermissionDenied
-    return render(request, 'manifests.html', {'manifests': ReceiptManifest.objects.order_by('-pk')})
+    manifests = list(ReceiptManifest.objects.order_by('-pk'))
+    for m in manifests:
+        rows = _manifest_rows(m)
+        m.total = len(rows)
+        m.done = sum(1 for _, s in rows if s.status == 'delivered')
+    return render(request, 'manifests.html', {'manifests': manifests, 'base': _base_for(request.user)})
+
+
+@never_cache
+@login_required(login_url=reverse_lazy('accounts:login'))
+def manifest_detail(request, pk):
+    from django.shortcuts import render
+    from apps.shipments.models import ReceiptManifest
+    if not _is_staff_member(request.user):
+        raise PermissionDenied
+    m = get_object_or_404(ReceiptManifest, pk=pk)
+    rows = _manifest_rows(m)
+    done = sum(1 for _, s in rows if s.status == 'delivered')
+    return render(request, 'manifest_detail.html', {'m': m, 'rows': rows, 'done': done, 'total': len(rows), 'base': _base_for(request.user)})
+
+
+@login_required(login_url=reverse_lazy('accounts:login'))
+def manifest_tick(request, pk):
+    from django.shortcuts import redirect
+    from django.urls import reverse
+    from apps.shipments.models import ReceiptManifest, ShipmentStatusUpdate
+    if not _is_staff_member(request.user):
+        raise PermissionDenied
+    m = get_object_or_404(ReceiptManifest, pk=pk)
+    sid = request.POST.get('shipment', '')
+    if request.method == 'POST':
+        for _, s in _manifest_rows(m):
+            if str(s.pk) != sid:
+                continue
+            if request.POST.get('collected'):
+                new, note = 'delivered', 'Collected by customer'
+            else:
+                last = s.status_updates.exclude(status='delivered').order_by('-created_at').first()
+                new, note = (last.status if last else 'arrived'), 'Collection tick removed'
+            if s.status != new:
+                s.status = new
+                s.save(update_fields=['status', 'updated_at'])
+                ShipmentStatusUpdate.objects.create(shipment=s, status=new, note=note, updated_by=request.user)
+    return redirect(reverse('manifest_detail', args=[m.pk]) + '#s' + sid)
 
 
 @never_cache

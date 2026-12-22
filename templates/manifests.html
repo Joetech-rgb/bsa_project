@@ -1,10 +1,9 @@
-{% extends "agents/base_agent.html" %}
-{% block title %}Manifests{% endblock %}
-{% block page_title %}Manifests{% endblock %}
+{% extends base %}
+{% block title %}Arrived Manifests{% endblock %}
+{% block page_title %}Arrived Manifests{% endblock %}
 {% block content %}
-<h2 style="color:#0b1f4d;">Manifests</h2>
 {% for m in manifests %}
-<a href="{% url 'pdf_viewer' %}?f={% url 'manifest_staff_pdf' m.pk %}" style="display:flex; justify-content:space-between; padding:16px 0; border-bottom:1px solid #e2e8f0; color:#0b1f4d; text-decoration:none;"><span><b>Manifest {{ m.pk }}</b><br><small>{{ m.created_at|date:"d M Y, H:i" }} &middot; {{ m.receipt_count }} receipt{{ m.receipt_count|pluralize }}</small></span><span>&rsaquo;</span></a>
+<a href="{% url 'manifest_detail' m.pk %}" style="display:flex; justify-content:space-between; padding:16px 0; border-bottom:1px solid #e2e8f0; color:#0b1f4d; text-decoration:none;"><span><b>Manifest {{ m.pk }}</b><br><small>{{ m.created_at|date:"d M Y" }} &middot; {{ m.done }} of {{ m.total }} collected</small></span><span>&rsaquo;</span></a>
 {% empty %}
 <p>No manifests yet.</p>
 {% endfor %}

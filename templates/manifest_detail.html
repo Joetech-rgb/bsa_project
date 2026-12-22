@@ -1,0 +1,22 @@
+{% extends base %}
+{% block title %}Manifest {{ m.pk }}{% endblock %}
+{% block page_title %}Manifest {{ m.pk }}{% endblock %}
+{% block content %}
+<a href="{% url 'manifest_list' %}" style="color:#0b1f4d; font-weight:700; text-decoration:none;">&lsaquo; All manifests</a>
+<div style="display:flex; justify-content:space-between; margin:14px 0; color:#0b1f4d;">
+  <b>{{ done }} of {{ total }} collected</b>
+  <a href="{% url 'pdf_viewer' %}?f={% url 'manifest_staff_pdf' m.pk %}" style="color:#0b1f4d; font-weight:700;">View PDF</a>
+</div>
+{% for rec, s in rows %}
+<form method="post" action="{% url 'manifest_tick' m.pk %}" id="s{{ s.pk }}" style="padding:14px 0; border-bottom:1px solid #e2e8f0;">
+  {% csrf_token %}
+  <input type="hidden" name="shipment" value="{{ s.pk }}">
+  <label style="display:flex; gap:14px; align-items:center; cursor:pointer;">
+    <input type="checkbox" name="collected" value="1" {% if s.status == 'delivered' %}checked{% endif %} onchange="if (confirm(this.checked ? 'Mark as collected?' : 'Remove the tick?')) this.form.submit(); else this.checked = !this.checked;" style="width:26px; height:26px; flex:none; accent-color:#1faf54;">
+    <span style="color:#0b1f4d;"><b>{{ s.recipient_name }}</b> &middot; {{ s.recipient_phone }}<br><small>{{ s.tracking_number }} &middot; Receipt {{ rec.receipt_number }} &middot; {{ s.quantity }} item{{ s.quantity|pluralize }}<br>{{ s.description }}</small></span>
+  </label>
+</form>
+{% empty %}
+<p>No shipments in this manifest.</p>
+{% endfor %}
+{% endblock %}
