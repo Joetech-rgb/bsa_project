@@ -1,0 +1,106 @@
+"""
+Authorised delivery of receipt PDFs.
+
+Receipt PDFs contain customer details and must never be served from /media/.
+- receipt_pdf:    logged-in staff only, and only for receipts they may see.
+- receipt_shared: signed, expiring link used to send one receipt to a customer
+                  (for example over WhatsApp). Anyone holding the link can open
+                  that one receipt until it expires.
+"""
+import logging
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core import signing
+from django.core.exceptions import PermissionDenied
+from django.http import FileResponse, Http404, HttpResponse
+from django.shortcuts import get_object_or_404
+from django.urls import reverse_lazy
+from django.views.decorators.cache import never_cache
+
+from apps.shipments.models import Receipt
+
+logger = logging.getLogger('apps.core')
+
+SHARE_SALT = 'bsa.receipt.share.v1'
+
+
+def share_max_age():
+    return int(getattr(settings, 'RECEIPT_SHARE_DAYS', 30)) * 86400
+
+
+def make_share_token(receipt):
+    return signing.dumps({'r': receipt.pk}, salt=SHARE_SALT, compress=True)
+
+
+def user_can_view_receipt(user, receipt):
+    """Admin: all. Warehouse (UK team): all. Agent: only their own."""
+    if not (user.is_authenticated and user.is_active):
+        return False
+    if user.is_admin_user:
+        return True
+    if not user.is_approved:
+        return False
+    if user.is_warehouse_user:
+        return True
+    if user.is_agent_user:
+        if receipt.generated_by_id == user.pk:
+            return True
+        if receipt.shipment.created_by_id == user.pk:
+            return True
+    return False
+
+
+def _pdf_response(receipt, as_attachment=False):
+    if not receipt.pdf_file:
+        raise Http404('No PDF for this receipt.')
+    try:
+        handle = receipt.pdf_file.open('rb')
+    except (FileNotFoundError, OSError, ValueError):
+        logger.error('Receipt %s: PDF missing on disk (%s)', receipt.pk, receipt.pdf_file.name)
+        raise Http404('PDF file not found.')
+    response = FileResponse(
+        handle,
+        content_type='application/pdf',
+        as_attachment=as_attachment,
+        filename='receipt_%s.pdf' % receipt.receipt_number,
+    )
+    response['Cache-Control'] = 'private, no-store'
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
+@never_cache
+@login_required(login_url=reverse_lazy('accounts:login'))
+def receipt_pdf(request, pk):
+    receipt = get_object_or_404(Receipt.objects.select_related('shipment'), pk=pk)
+    if not user_can_view_receipt(request.user, receipt):
+        logger.warning(
+            'Receipt access denied: user=%s role=%s receipt=%s',
+            request.user.username, request.user.role, receipt.pk,
+        )
+        raise PermissionDenied
+    return _pdf_response(receipt, as_attachment=request.GET.get('download') == '1')
+
+
+@never_cache
+def receipt_shared(request, token):
+    try:
+        data = signing.loads(token, salt=SHARE_SALT, max_age=share_max_age())
+    except signing.SignatureExpired:
+        return HttpResponse(
+            'This receipt link has expired. Please contact BSA Door to Door for a new copy.',
+            status=410, content_type='text/plain; charset=utf-8',
+        )
+    except signing.BadSignature:
+        raise Http404
+    receipt = get_object_or_404(Receipt, pk=data.get('r'))
+    if receipt.status != Receipt.ReceiptStatus.APPROVED:
+        raise Http404
+    return _pdf_response(receipt)
+
+
+def receipts_blocked(request, *args, **kwargs):
+    """Direct /media/receipts/... access is never allowed."""
+    raise Http404

@@ -1,0 +1,278 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Shipments — BSA Admin{% endblock %}
+{% block page_title %}Shipments{% endblock %}
+
+{% block content %}
+<style>
+  /* Filter Engine Grid Setup */
+  .sl-filter { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 10px; 
+    align-items: center; 
+    margin-bottom: 24px; 
+  }
+  
+  .sl-filter .search-box { 
+    position: relative; 
+    flex: 1; 
+    min-width: 260px; 
+  }
+  
+  .sl-filter .search-box i { 
+    position: absolute; 
+    left: 14px; 
+    top: 50%; 
+    transform: translateY(-50%); 
+    color: var(--text-muted); 
+    font-size: 0.85rem; 
+  }
+  
+  .sl-filter .search-box input { 
+    width: 100%; 
+    padding: 10px 12px 10px 38px; 
+    border: 1px solid var(--border-color); 
+    border-radius: var(--radius-md); 
+    font-size: 0.88rem; 
+    transition: var(--transition-smooth); 
+    box-sizing: border-box;
+  }
+  
+  .sl-filter .search-box input:focus { 
+    outline: none; 
+    border-color: var(--gold); 
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15); 
+  }
+  
+  .sl-filter select { 
+    padding: 10px 16px; 
+    border: 1px solid var(--border-color); 
+    border-radius: var(--radius-md); 
+    font-size: 0.88rem; 
+    background: #ffffff; 
+    height: 42px;
+  }
+
+  .sl-filter .btn {
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+  }
+  
+  /* Table Layout Rules */
+  .sl-table-wrap { 
+    width: 100%;
+    overflow-x: auto; 
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius-md); 
+  }
+  
+  .bsa-table {
+    width: 100% !important;
+    border-collapse: collapse;
+  }
+
+  .bsa-table thead th { 
+    position: sticky; 
+    top: 0; 
+    background: #fafbfc; 
+    z-index: 1; 
+    font-size: 0.7rem; 
+    text-transform: uppercase; 
+    letter-spacing: 0.04em; 
+    color: var(--text-muted); 
+    font-weight: 700; 
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .bsa-table tbody td {
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+  }
+  
+  .bsa-table tbody tr { 
+    transition: background-color .12s ease; 
+  }
+  
+  .bsa-table tbody tr:hover { 
+    background: #fafbfc; 
+  }
+  
+  .sl-empty { 
+    padding: 48px 20px; 
+    text-align: center; 
+  }
+  
+  .sl-empty i { 
+    font-size: 2.5rem; 
+    color: var(--border-color); 
+    margin-bottom: 16px; 
+    display: block; 
+  }
+  
+  .sl-empty h3 { 
+    margin: 0 0 6px; 
+    color: var(--navy-primary); 
+    font-family: 'Times New Roman', Times, serif; 
+    font-weight: 700;
+  }
+  
+  .sl-empty p { 
+    margin: 0; 
+    color: var(--text-muted); 
+    font-size: 0.88rem; 
+  }
+
+  /* Responsive Grid System Breakpoints */
+  @media (max-width: 768px) {
+    .page-header-admin {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .page-header-admin .btn {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    .sl-filter {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .sl-filter .search-box {
+      width: 100%;
+    }
+
+    .sl-filter select,
+    .sl-filter .btn {
+      width: 100%;
+    }
+
+    .card-header {
+      padding: 16px !important;
+    }
+  }
+</style>
+
+<div class="page-header-admin" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+  <div>
+    <h1 style="font-family: 'Times New Roman', Times, serif; font-weight: 800; color: var(--navy-primary); margin-bottom: 4px;">All Shipments</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Manage and track all BSA shipments</p>
+  </div>
+  <a href="{% url 'admin_panel:shipment_create' %}" class="btn btn-gold" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 0.88rem; font-weight: 600; text-decoration: none; border-radius: var(--radius-md); background: var(--gold); color: var(--navy-dark); border: none;">
+    <i class="fas fa-plus"></i> New Shipment
+  </a>
+</div>
+
+<form method="GET" class="sl-filter">
+  <div class="search-box">
+    <i class="fas fa-search"></i>
+    <input type="text" name="q" placeholder="Search Ref #, recipient, sender..." value="{{ request.GET.q|default:'' }}">
+  </div>
+  <select name="status" onchange="this.form.submit()">
+    <option value="">All Statuses</option>
+    {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm" style="background: var(--navy-primary); color: #ffffff; border: none; padding: 0 16px; font-weight: 600; border-radius: var(--radius-md); cursor: pointer;"><i class="fas fa-filter"></i> Filter</button>
+  {% if request.GET.q or request.GET.status %}
+    <a href="{% url 'admin_panel:shipment_list' %}" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1.5px solid var(--border-color); color: var(--text-main); text-decoration: none; border-radius: var(--radius-md); font-weight: 600;">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card" style="background: var(--card-surface); border-radius: var(--radius-lg); border: 1px solid var(--border-color); overflow: hidden; margin-bottom: 32px;">
+  <div class="card-header" style="padding: 20px 24px; border-bottom: 1px solid var(--border-color); background: #ffffff;">
+    <h3 style="font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 1.05rem; color: var(--navy-primary); margin: 0;"><i class="fas fa-boxes" style="color: var(--gold); margin-right: 6px;"></i> Shipments ({{ shipments.paginator.count }})</h3>
+  </div>
+  
+  <div class="table-responsive sl-table-wrap">
+    <table class="bsa-table">
+      <thead>
+        <tr>
+          <th>Ref #</th>
+          <th>Recipient</th>
+          <th>Sender</th>
+          <th>Description</th>
+          <th>Weight</th>
+          <th>Filed By</th>
+          <th>Status</th>
+          <th>Last Update</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in shipments %}
+        <tr>
+          <td><span class="tracking-chip" style="background: rgba(10, 22, 40, 0.05); color: var(--navy-primary); padding: 4px 8px; border-radius: 4px; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.8rem;">{{ s.tracking_number }}</span></td>
+          <td style="font-weight: 600; color: var(--text-main);">{{ s.recipient_name }}</td>
+          <td style="color: var(--text-main);">{{ s.sender_name }}</td>
+          <td style="color: var(--text-muted); max-width: 200px; overflow: hidden; text-overflow: ellipsis;">{{ s.description|truncatechars:40 }}</td>
+          <td style="color: var(--text-main);">{% if s.weight_kg %}{{ s.weight_kg }} kg{% else %}—{% endif %}</td>
+          <td style="color: var(--text-main);">{{ s.created_by.get_full_name|default:"—" }}</td>
+          <td><span class="badge badge-{{ s.status }}" style="padding: 4px 8px; font-size: 0.75rem; font-weight: 700; border-radius: 4px; background: {{ s.status_color }}1a; color: {{ s.status_color }};">{{ s.get_status_display }}</span></td>
+          <td style="font-size: 0.78rem;">
+            {% with u=s.latest_update %}
+              {% if u %}
+                <div style="font-weight: 600; color: var(--text-main);">{% if u.updated_by %}{{ u.updated_by.get_full_name|default:u.updated_by.username }}{% else %}System{% endif %}</div>
+                <div style="color: var(--text-muted);">{{ u.created_at|timesince }} ago</div>
+              {% else %}
+                <span style="font-style: italic; color: var(--text-muted);">No updates yet</span>
+              {% endif %}
+            {% endwith %}
+          </td>
+          <td style="color: var(--text-muted); font-size: 0.8rem;">{{ s.created_at|date:"d M Y" }}</td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 6px;">
+              <a href="{% url 'admin_panel:shipment_detail' s.pk %}" title="View" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--radius-md); border: none; background: var(--navy-primary); color: #ffffff; text-decoration: none; font-size: 0.78rem; font-weight: 600;"><i class="fas fa-eye"></i> View</a>
+              <a href="{% url 'admin_panel:shipment_edit' s.pk %}" title="Edit" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--radius-md); border: none; background: var(--gold); color: var(--navy-dark); text-decoration: none; font-size: 0.78rem; font-weight: 600;"><i class="fas fa-edit"></i> Edit</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="10">
+            <div class="sl-empty">
+              <i class="fas fa-box-open"></i>
+              <h3>No shipments found</h3>
+              <p>Try adjusting your filters or create a new shipment.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if shipments.has_other_pages %}
+  <div class="pagination" style="padding: 20px 24px; display: flex; gap: 6px; border-top: 1px solid var(--border-color); background: #ffffff;">
+    {% if shipments.has_previous %}
+      <a href="?page={{ shipments.previous_page_number }}&q={{ request.GET.q }}&status={{ request.GET.status }}" class="page-link" style="padding: 8px 12px; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-main); text-decoration: none; font-size: 0.85rem;"><i class="fas fa-chevron-left"></i></a>
+    {% endif %}
+    {% for num in shipments.paginator.page_range %}
+      {% if shipments.number == num %}
+        <span class="page-link active" style="padding: 8px 12px; border: 1.5px solid var(--gold); background: var(--gold); color: var(--navy-dark); border-radius: var(--radius-md); font-weight: 700; font-size: 0.85rem;">{{ num }}</span>
+      {% elif num > shipments.number|add:'-3' and num < shipments.number|add:'3' %}
+        <a href="?page={{ num }}&q={{ request.GET.q }}&status={{ request.GET.status }}" class="page-link" style="padding: 8px 12px; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-main); text-decoration: none; font-size: 0.85rem;">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if shipments.has_next %}
+      <a href="?page={{ shipments.next_page_number }}&q={{ request.GET.q }}&status={{ request.GET.status }}" class="page-link" style="padding: 8px 12px; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-main); text-decoration: none; font-size: 0.85rem;"><i class="fas fa-chevron-right"></i></a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

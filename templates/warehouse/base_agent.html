@@ -1,0 +1,1108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BSA Door to Door - shipment tracking and receipts portal for agents, warehouse and admin staff.">
+  <title>{% block title %}Warehouse Portal — BSA Door to Door{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive-fixes.css' %}">
+
+  <style>
+    :root {
+      --navy-primary: #0b1f4d;
+      --navy-dark: #071433;
+      --navy-light: #16305f;
+      --gold: #d99a1b;
+      --gold-hover: #b87f10;
+      --bg-surface: #f8fafc;
+      --card-surface: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+
+      --sidebar-width: 260px;
+      --sidebar-collapsed-width: 78px;
+      --topbar-height: 70px;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --transition-speed: 0.3s;
+      --transition-smooth: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* SVG Icon Inline Styling */
+    .svg-icon {
+      width: 1.1em;
+      height: 1.1em;
+      vertical-align: -0.15em;
+      fill: currentColor;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* --- SIDEBAR SHAPE & POSITIONING --- */
+    aside.sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--navy-primary);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      transition: var(--transition-smooth);
+      will-change: width, transform;
+    }
+
+    .sidebar-brand {
+      height: var(--topbar-height);
+      padding: 0 16px 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.15);
+    }
+    
+    .sidebar-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sidebar-brand-logo {
+      width: 36px; 
+      height: 36px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      background: rgba(255,255,255,0.05); 
+      border-radius: var(--radius-md); 
+      overflow: hidden; 
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand-logo img {
+      max-width: 100%; 
+      height: auto;
+    }
+
+    .sidebar-brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-brand-title {
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-weight: 800; 
+      font-size: 0.95rem; 
+      letter-spacing: 0.5px; 
+      color: #ffffff; 
+      line-height: 1.2; 
+    }
+
+    .sidebar-brand-subtitle {
+      font-size: 0.75rem; 
+      color: var(--gold); 
+      font-weight: 600; 
+      text-transform: uppercase; 
+      letter-spacing: 1px; 
+      display: block;
+    }
+
+    .sidebar-toggle-btn {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.06);
+      border: none;
+      color: #ffffff;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+    .sidebar-toggle-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .sidebar-toggle-mobile {
+      display: none;
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 950;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: var(--navy-primary);
+      border: none;
+      color: #ffffff;
+      font-size: 1.1rem;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: none;
+      transition: var(--transition-smooth);
+    }
+
+    .sidebar-scroller {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .sidebar-scroller::-webkit-scrollbar { width: 4px; }
+    .sidebar-scroller::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+    .sidebar-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #64748b;
+      margin-bottom: 10px;
+      padding-left: 12px;
+      transition: opacity var(--transition-speed);
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      transition: var(--transition-smooth);
+    }
+    .sidebar-link i, .sidebar-link svg {
+      width: 20px;
+      font-size: 1.1rem;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .sidebar-link:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+    }
+    .sidebar-link.active {
+      background: var(--navy-light);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--gold);
+    }
+
+    .sidebar-badge {
+      background: var(--gold); 
+      color: var(--navy-dark); 
+      font-weight: 700; 
+      font-size: 0.7rem; 
+      padding: 2px 8px; 
+      border-radius: 20px;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      background: var(--navy-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar-user {
+      display: flex; 
+      align-items: center; 
+      gap: 12px;
+    }
+
+    .sidebar-user-avatar {
+      width: 38px; 
+      height: 38px; 
+      background: var(--navy-light); 
+      color: var(--gold); 
+      border: 2px solid rgba(245, 158, 11, 0.2); 
+      border-radius: 50%; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-weight: 700; 
+      font-size: 0.85rem;
+    }
+
+    .sidebar-user-info {
+      display: flex; 
+      flex-direction: column; 
+      min-width: 0; 
+      flex: 1;
+    }
+
+    .sidebar-user-name {
+      font-size: 0.85rem; 
+      font-weight: 600; 
+      color: #ffffff; 
+      overflow: hidden; 
+      text-overflow: ellipsis; 
+      white-space: nowrap;
+    }
+
+    .sidebar-user-role {
+      font-size: 0.72rem; 
+      color: var(--text-muted); 
+      overflow: hidden; 
+      text-overflow: ellipsis; 
+      white-space: nowrap;
+    }
+
+    .sidebar-logout {
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: 8px; 
+      padding: 10px; 
+      background: rgba(239, 68, 68, 0.1); 
+      color: #ef4444; 
+      text-decoration: none; 
+      font-size: 0.82rem; 
+      font-weight: 600; 
+      border-radius: var(--radius-md); 
+      transition: var(--transition-smooth);
+    }
+    .sidebar-logout:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    /* --- LAYOUT WRAPPERS --- */
+    .agent-main {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition-smooth);
+    }
+
+    header.topbar {
+      height: var(--topbar-height);
+      background: var(--card-surface);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+
+    .topbar-title {
+      font-family: 'Montserrat', 'Inter', sans-serif; 
+      font-weight: 700; 
+      font-size: 1.15rem; 
+      color: var(--navy-primary);
+    }
+
+    .topbar-user-zone {
+      display: flex; 
+      align-items: center; 
+      gap: 10px;
+    }
+
+    .topbar-avatar {
+      width: 32px; 
+      height: 32px; 
+      background: rgba(10, 22, 40, 0.05); 
+      color: var(--navy-primary); 
+      border-radius: 50%; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-weight: 700; 
+      font-size: 0.75rem;
+    }
+
+    .topbar-username {
+      font-size: 0.88rem; 
+      font-weight: 600; 
+      color: var(--text-main); 
+      max-width: 120px; 
+      overflow: hidden; 
+      text-overflow: ellipsis; 
+      white-space: nowrap;
+    }
+
+    main.agent-content {
+      flex: 1;
+      padding: 40px 32px;
+      box-sizing: border-box;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* --- STANDALONE APP FOOTER COMPONENT --- */
+    footer.app-footer {
+      margin-left: var(--sidebar-width);
+      background-color: var(--navy-dark);
+      color: #94a3b8;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 32px 0 20px 0;
+      transition: var(--transition-smooth);
+      margin-top: auto;
+    }
+
+    .footer-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .footer-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand-info {
+      max-width: 380px;
+    }
+
+    .footer-brand-name {
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .footer-brand-desc {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #64748b;
+    }
+
+    .footer-meta-details {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .footer-meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-meta-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+    }
+
+    .footer-meta-link {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s ease;
+    }
+
+    .footer-meta-link:hover {
+      color: #ffffff;
+    }
+
+    .footer-bottom-row {
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+
+    .footer-copyright {
+      color: #64748b;
+    }
+
+    .footer-developer-credit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #94a3b8;
+    }
+
+    .footer-developer-credit a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.2s ease;
+    }
+
+    .footer-developer-credit a:hover {
+      color: var(--gold);
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(10, 22, 40, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    /* Horizontal table scrolling utility */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 1rem;
+    }
+
+    .table-responsive table {
+      width: 100%;
+      min-width: 600px;
+      border-collapse: collapse;
+    }
+
+    /* --- BREAKPOINTS & STATE OVERRIDES --- */
+    @media (min-width: 992px) {
+      body.sidebar-collapsed aside.sidebar {
+        width: var(--sidebar-collapsed-width);
+      }
+      body.sidebar-collapsed .sidebar-brand-text,
+      body.sidebar-collapsed .sidebar-section-label,
+      body.sidebar-collapsed .sidebar-link span,
+      body.sidebar-collapsed .sidebar-user-info,
+      body.sidebar-collapsed .sidebar-badge {
+        opacity: 0;
+        pointer-events: none;
+        display: none !important;
+      }
+      body.sidebar-collapsed .sidebar-brand { justify-content: center; padding: 0; }
+      body.sidebar-collapsed .sidebar-brand-left { display: none; }
+      body.sidebar-collapsed .sidebar-scroller { padding: 24px 8px; }
+      body.sidebar-collapsed .sidebar-link { justify-content: center; padding: 12px 0; }
+      body.sidebar-collapsed .sidebar-logout span { display: none; }
+
+      body.sidebar-collapsed .agent-main,
+      body.sidebar-collapsed footer.app-footer {
+        margin-left: var(--sidebar-collapsed-width);
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      aside.sidebar {
+        transform: translateX(-100%);
+      }
+      .agent-main,
+      footer.app-footer {
+        margin-left: 0 !important;
+      }
+      body.mobile-sidebar-active aside.sidebar {
+        transform: translateX(0);
+      }
+      body.mobile-sidebar-active .sidebar-overlay {
+        opacity: 1;
+        visibility: visible;
+      }
+      main.agent-content {
+        padding: 24px 16px;
+      }
+      .sidebar-toggle-mobile { 
+        display: flex; 
+      }
+      .sidebar-toggle-btn { 
+        display: none; 
+      }
+      header.topbar { 
+        padding-left: 68px; 
+      }
+      .footer-container {
+        padding: 0 20px;
+      }
+      .footer-top-row {
+        flex-direction: column;
+        gap: 24px;
+      }
+      .footer-bottom-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+
+<style id="compact-spacing-v1">
+  main.agent-content { padding: 20px 24px !important; }
+  header.topbar { height: 60px !important; }
+  .page-header-admin { margin-bottom: 14px !important; padding-bottom: 0 !important; }
+  .kc-dashboard-header, .ag-dashboard-header { margin-bottom: 16px !important; }
+  .kc-quad-grid, .ag-quad-grid { gap: 14px !important; margin-bottom: 16px !important; }
+  .kc-workspace-split, .ag-workspace-split { gap: 16px !important; margin-bottom: 16px !important; }
+  .kc-sidebar-stack, .ag-sidebar-stack { gap: 16px !important; }
+  .kc-card-stat, .ag-card-stat { padding: 16px 18px !important; }
+  .kc-display-card, .ag-display-card { padding: 16px 18px !important; }
+  .kc-display-card-header, .ag-display-card-header { margin-bottom: 12px !important; }
+  .kc-data-table th, .kc-data-table td, .ag-data-table th, .ag-data-table td,
+  .bsa-table thead th, .bsa-table tbody td { padding: 9px 12px !important; }
+  .card { margin-bottom: 16px !important; }
+  .card-header { padding: 12px 18px !important; }
+  .ui-card { margin-bottom: 14px !important; }
+  .ui-card-header { padding: 12px 16px !important; }
+  .ui-card-body, .sd-card-body { padding: 14px 16px !important; }
+  .sd-card-header { padding: 12px 16px !important; }
+  .sd-layout, .detail-layout-grid { gap: 16px !important; }
+  .al-filter, .sl-filter { margin-bottom: 14px !important; }
+  footer.app-footer { padding: 20px 0 14px 0 !important; }
+  .footer-container { gap: 14px !important; }
+  @media (max-width: 991.98px) { main.agent-content { padding: 14px 12px !important; } }
+</style>
+    <!-- bsa-pwa-v2 -->
+    <link rel="icon" type="image/png" href="/static/img/favicon.png?v=3">
+    <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png?v=3">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0b1f4d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="BSA">
+    <script>
+/* bsa-install-v3 */
+(function () {
+  if (window.__bsaInstall) return;
+  window.__bsaInstall = true;
+
+  var ua = navigator.userAgent || '';
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /android/i.test(ua);
+  var isSamsung = /SamsungBrowser/i.test(ua);
+  var isFirefox = /firefox|fxios/i.test(ua);
+  var isSafari = isIOS && /safari/i.test(ua) && !/crios|fxios|edgios|opios/i.test(ua);
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|Snapchat|Twitter|MicroMessenger|; wv\)/i.test(ua);
+  var deferred = null, btn = null, sheet = null;
+
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function () {
+    deferred = null;
+    if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+    closeSheet();
+    toast('Installed. Open BSA from your home screen.');
+  });
+
+  if (standalone) return;
+
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.style.cssText = css;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function toast(msg) {
+    var t = el('div', 'position:fixed;left:16px;right:16px;bottom:90px;z-index:2147483600;background:#0b1f4d;color:#fff;' +
+      'padding:12px 16px;border-radius:12px;font:600 14px/1.3 system-ui,sans-serif;text-align:center;', msg);
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4000);
+  }
+
+  function steps() {
+    if (inApp) return [
+      'This page is open inside another app (like Facebook or a chat app). Those cannot install websites.',
+      'Tap the menu (three dots or the share icon) and choose "Open in browser", "Open in Chrome" or "Open in Safari".',
+      'When it opens in the browser, tap "Install app" here again.'];
+    if (isIOS && isSafari) return [
+      'Tap the Share button (the square with an arrow pointing up) in Safari.',
+      'Scroll down and tap "Add to Home Screen".',
+      'Tap "Add". The BSA icon now sits on your home screen.'];
+    if (isIOS) return [
+      'On iPhone, websites are added from Safari. Open this same page in Safari.',
+      'Tap the Share button (square with an arrow), then "Add to Home Screen".',
+      'Tap "Add". The BSA icon now sits on your home screen.'];
+    if (isAndroid && isSamsung) return [
+      'Tap the menu (three lines) at the bottom of Samsung Internet.',
+      'Tap "Add page to", then "Home screen".',
+      'Tap "Add". The BSA icon now sits on your home screen.'];
+    if (isAndroid && isFirefox) return [
+      'Tap the three-dot menu in Firefox.',
+      'Tap "Install" (or "Add to Home screen").',
+      'Tap "Add". The BSA icon now sits on your home screen.'];
+    if (isAndroid) return [
+      'Tap the three-dot menu at the top right of Chrome.',
+      'Tap "Install app" (or "Add to Home screen").',
+      'Tap "Install" or "Add". The BSA icon now sits on your home screen.'];
+    return [
+      'Look for the install icon at the right end of the address bar and click it.',
+      'Or open the browser menu and choose "Install BSA" / "Save and share" then "Install page as app".'];
+  }
+
+  function diagnose(done) {
+    var rows = [];
+    rows.push([!!window.isSecureContext, window.isSecureContext ? 'Secure connection (HTTPS)' :
+      'Not on HTTPS. Phones only offer one-tap install on secure sites, so use the steps above.']);
+    fetch('/manifest.webmanifest', { cache: 'no-store' }).then(function (r) {
+      rows.push([r.ok, r.ok ? 'Install details found' : 'Install details missing (error ' + r.status + ')']);
+    }).catch(function () {
+      rows.push([false, 'Install details could not be loaded']);
+    }).then(function () {
+      if (!('serviceWorker' in navigator)) {
+        rows.push([false, 'This browser cannot run the background helper']);
+        rows.push([!!deferred, deferred ? 'One-tap install is ready' : 'This browser is not offering one-tap install right now']);
+        done(rows);
+        return;
+      }
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        rows.push([!!reg, reg ? 'Background helper is active' : 'Background helper not active yet (open a second page, then try again)']);
+        rows.push([!!deferred, deferred ? 'One-tap install is ready' : 'This browser is not offering one-tap install right now']);
+        done(rows);
+      }).catch(function () { done(rows); });
+    });
+  }
+
+  function closeSheet() {
+    if (sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet);
+    sheet = null;
+  }
+
+  function openSheet() {
+    closeSheet();
+    sheet = el('div', 'position:fixed;inset:0;z-index:2147483500;background:rgba(10,22,40,.55);display:flex;align-items:flex-end;justify-content:center;');
+    var card = el('div', 'background:#fff;width:100%;max-width:480px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;' +
+      'padding:20px 18px 24px;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1e293b;box-sizing:border-box;');
+    card.appendChild(el('div', 'font-weight:800;font-size:18px;color:#0b1f4d;margin-bottom:4px;', 'Put BSA on your home screen'));
+    card.appendChild(el('div', 'color:#64748b;font-size:13px;margin-bottom:12px;', 'It opens like an app, with one tap.'));
+    steps().forEach(function (s, i) {
+      var row = el('div', 'display:flex;gap:10px;margin:10px 0;align-items:flex-start;');
+      row.appendChild(el('div', 'flex:0 0 26px;height:26px;border-radius:50%;background:#0b1f4d;color:#fff;font-weight:800;' +
+        'font-size:13px;display:flex;align-items:center;justify-content:center;', String(i + 1)));
+      row.appendChild(el('div', 'flex:1;', s));
+      card.appendChild(row);
+    });
+    if (isIOS && !inApp && navigator.share) {
+      var sh = el('button', 'width:100%;margin-top:6px;padding:13px;border:none;border-radius:10px;background:#d99a1b;color:#0b1f4d;font-weight:800;font-size:15px;cursor:pointer;', 'Open share menu');
+      sh.type = 'button';
+      sh.addEventListener('click', function () {
+        navigator.share({ title: 'BSA Door to Door', url: location.origin + '/' }).catch(function () {});
+      });
+      card.appendChild(sh);
+      card.appendChild(el('div', 'font-size:12.5px;color:#64748b;margin:6px 0 2px;',
+        'Apple does not let a website add itself to your home screen, so you finish it yourself with "Add to Home Screen".'));
+    }
+    if (/localhost|127\.0\.0\.1|192\.168\.|^10\.|devtunnels\.ms|ngrok|trycloudflare|loca\.lt/i.test(location.hostname)) {
+      card.appendChild(el('div', 'margin-top:12px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:12.5px;color:#92400e;',
+        'You are on a test address (' + location.hostname + '). A shortcut made here stops working when the test address closes. Make it from your real website address.'));
+    }
+    var diag = el('div', 'margin-top:14px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:12.5px;color:#475569;');
+    diag.appendChild(el('div', 'font-weight:700;margin-bottom:6px;color:#0b1f4d;', 'Checking your phone...'));
+    card.appendChild(diag);
+    diagnose(function (rows) {
+      diag.textContent = '';
+      diag.appendChild(el('div', 'font-weight:700;margin-bottom:6px;color:#0b1f4d;', 'Why one-tap install may not show'));
+      rows.forEach(function (r) {
+        diag.appendChild(el('div', 'margin:3px 0;color:' + (r[0] ? '#166534' : '#991b1b') + ';', (r[0] ? '\u2713 ' : '\u2717 ') + r[1]));
+      });
+    });
+    var actions = el('div', 'display:flex;gap:10px;margin-top:16px;');
+    var copy = el('button', 'flex:1;padding:12px;border:none;border-radius:10px;background:#f1f5f9;color:#0b1f4d;font-weight:700;font-size:14px;cursor:pointer;', 'Copy link');
+    copy.type = 'button';
+    copy.addEventListener('click', function () {
+      var url = location.origin + '/';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { copy.textContent = 'Copied'; });
+      } else { window.prompt('Copy this link:', url); }
+    });
+    var close = el('button', 'flex:1;padding:12px;border:none;border-radius:10px;background:#0b1f4d;color:#fff;font-weight:700;font-size:14px;cursor:pointer;', 'Close');
+    close.type = 'button';
+    close.addEventListener('click', closeSheet);
+    actions.appendChild(copy);
+    actions.appendChild(close);
+    card.appendChild(actions);
+    sheet.appendChild(card);
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+    document.body.appendChild(sheet);
+  }
+
+  function onTap() {
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; });
+      return;
+    }
+    openSheet();
+  }
+
+  function place() {
+    if (!btn) return;
+    var tab = document.querySelector('.bsa-tabbar');
+    var tabShown = tab && window.getComputedStyle(tab).display !== 'none';
+    btn.style.bottom = (tabShown ? 78 : 16) + 'px';
+  }
+
+  function build() {
+    if (btn || !document.body) return;
+    btn = el('button', 'position:fixed;right:14px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:8px;' +
+      'background:#0b1f4d;color:#ffffff;border:2px solid #d99a1b;border-radius:999px;padding:11px 18px;cursor:pointer;' +
+      'font:700 14px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.28);');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Install app');
+    btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#d99a1b" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg><span>Install app</span>';
+    btn.addEventListener('click', onTap);
+    document.body.appendChild(btn);
+    place();
+    window.addEventListener('resize', place);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+  window.bsaInstall = onTap;
+})();
+</script>
+<style id="bsa-mobile-v1">
+  /* status pills (same colours the dashboard already used for each status) */
+  .kc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 50px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; background: #f1f5f9; color: #475569; }
+  .kc-pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  .st-received { color: #92400e; background: #92400e18; }
+  .st-packed { color: #1e40af; background: #1e40af18; }
+  .st-dispatched { color: #0369a1; background: #0369a118; }
+  .st-in_transit { color: #5b21b6; background: #5b21b618; }
+  .st-arrived { color: #065f46; background: #065f4618; }
+  .st-picked_up_port { color: #0e7490; background: #0e749018; }
+  .st-at_warehouse { color: #7c2d12; background: #7c2d1218; }
+  .st-out_for_delivery { color: #9d174d; background: #9d174d18; }
+  .st-delivered { color: #14532d; background: #14532d18; }
+  .st-held { color: #991b1b; background: #991b1b18; }
+
+  .bsa-tabbar { display: none; }
+
+  @media (max-width: 767.98px) {
+    body { max-width: 100%; }
+    .agent-main { min-width: 0; max-width: 100%; }
+    header.topbar { height: 56px !important; padding: 0 12px 0 62px !important; }
+    .sidebar-toggle-mobile { top: 8px !important; left: 12px !important; width: 40px !important; height: 40px !important; }
+    .topbar-title { font-size: 1.08rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .topbar-username { display: none; }
+    main.agent-content { padding: 12px 12px 6px !important; }
+    footer.app-footer { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
+    footer.app-footer .footer-brand-desc,
+    footer.app-footer .footer-meta-details { display: none; }
+
+    .bsa-tabbar {
+      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 920;
+      background: var(--card-surface); border-top: 1px solid var(--border-color);
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 16px rgba(10, 22, 40, 0.06);
+    }
+    .bsa-tab {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      text-decoration: none; color: var(--text-muted); font-size: 0.68rem; font-weight: 600;
+      background: none; border: none; padding: 6px 0 8px; position: relative; cursor: pointer; font-family: inherit;
+    }
+    .bsa-tab svg { width: 22px; height: 22px; fill: currentColor; }
+    .bsa-tab.active { color: var(--navy-primary); }
+    .bsa-tab.active::after { content: ""; position: absolute; bottom: 2px; left: 28%; right: 28%; height: 3px; border-radius: 3px; background: var(--gold); }
+    .bsa-tab-new .bsa-newdot { width: 46px; height: 46px; border-radius: 50%; background: var(--gold); color: var(--navy-primary); display: flex; align-items: center; justify-content: center; margin-top: -20px; box-shadow: 0 6px 16px rgba(217, 154, 27, 0.45); }
+    .bsa-tab-new .bsa-newdot svg { width: 24px; height: 24px; }
+    .bsa-tab-new.active::after { display: none; }
+    .bsa-tab .bsa-tab-badge { position: absolute; top: 2px; left: 54%; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9px; background: var(--gold); color: var(--navy-primary); font-size: 0.62rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<button class="sidebar-toggle-mobile" id="sidebarToggleMobile" aria-label="Toggle Navigation Menu" aria-expanded="false">
+  <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+</button>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="agentSidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-left">
+      <div class="sidebar-brand-logo">
+        <a href="/warehouse/" aria-label="Home" style="display:inline-block;line-height:0;text-decoration:none"><img src="{% static 'img/bsa_logo.png' %}" alt="BSA Logo" onerror="this.parentElement.style.display='none'"></a>
+      </div>
+      <div class="sidebar-brand-text">
+        <span class="sidebar-brand-title">BSA Warehouse</span>
+        <span class="sidebar-brand-subtitle">Door to Door</span>
+      </div>
+    </div>
+    <button class="sidebar-toggle-btn" id="sidebarToggleDesktop" aria-label="Collapse Sidebar">
+      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+    </button>
+  </div>
+
+  <div class="sidebar-scroller">
+    <div>
+      <div class="sidebar-section-label">Operations</div>
+      <ul class="sidebar-nav">
+        <li>
+          <a href="{% url 'warehouse:dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8v-10h-8v10zm0-18v6h8V3h-8z"/></svg>
+            <span>My Desk</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="sidebar-section-label">Shipments</div>
+      <ul class="sidebar-nav">
+        <li>
+          <a href="{% url 'warehouse:shipment_list' %}" class="sidebar-link {% if 'shipment_list' in request.resolver_match.url_name %}active{% endif %}">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            <span>All Shipments</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="sidebar-section-label">Finance</div>
+      <ul class="sidebar-nav">
+        <li>
+          <a href="{% url 'warehouse:receipt_list' %}" class="sidebar-link {% if 'receipt' in request.resolver_match.url_name %}active{% endif %}" style="justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 3v18l3-2 3 2 3-2 3 2 3-2 3 2V3l-3 2-3-2-3 2-3-2-3 2-3-2z"/></svg>
+              <span>Receipts</span>
+            </div>
+            {% if agent_pending_receipts > 0 %}
+              <span class="sidebar-badge">{{ agent_pending_receipts }}</span>
+            {% endif %}
+          </a>
+          <a href="{% url 'warehouse:receipt_manifest' %}" class="sidebar-link {% if 'manifest' in request.resolver_match.url_name %}active{% endif %}" style="justify-content: space-between;"><i class="fas fa-layer-group"></i> Manifest</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">{{ request.user.first_name.0|upper }}{{ request.user.last_name.0|upper }}</div>
+      <div class="sidebar-user-info">
+        <span class="sidebar-user-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+        <span class="sidebar-user-role">{{ request.user.get_role_display }}</span>
+      </div>
+    </div>
+    <a href="{% url 'accounts:logout' %}" class="sidebar-logout">
+      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+      <span>Logout</span>
+    </a>
+  </div>
+</aside>
+
+<div class="agent-main">
+  <header class="topbar">
+    <div class="topbar-title">{% block page_title %}Warehouse Workstation{% endblock %}</div>
+
+    <div style="display: flex; align-items: center; gap: 24px;">
+      <div class="topbar-user-zone">
+        <div class="topbar-avatar">{{ request.user.first_name.0|upper }}{{ request.user.last_name.0|upper }}</div>
+        <span class="topbar-username">{{ request.user.username }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="agent-content">
+    {% if messages %}
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px;">
+        {% for message in messages %}
+          <div data-flash-message style="padding: 14px 20px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 12px; font-size: 0.9rem; font-weight: 500; background: {% if message.tags == 'success' %}#f0fdf4{% elif message.tags == 'error' %}#fef2f2{% else %}#f0f9ff{% endif %}; color: {% if message.tags == 'success' %}#16a34a{% elif message.tags == 'error' %}#dc2626{% else %}#0284c7{% endif %}; border: 1px solid {% if message.tags == 'success' %}#bbf7d0{% elif message.tags == 'error' %}#fecaca{% else %}#bae6fd{% endif %};">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              {% if message.tags == 'success' %}
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+              {% elif message.tags == 'error' %}
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              {% else %}
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+              {% endif %}
+            </svg>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<!-- Bottom tab bar (phones only) -->
+<nav class="bsa-tabbar" aria-label="Quick navigation">
+  <a href="{% url 'warehouse:dashboard' %}" class="bsa-tab {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Overview</span>
+  </a>
+  <a href="{% url 'warehouse:shipment_list' %}" class="bsa-tab {% if 'shipment' in request.resolver_match.url_name and request.resolver_match.url_name != 'shipment_create' %}active{% endif %}">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z"/></svg><span>Shipments</span>
+  </a>
+  <a href="{% url 'warehouse:shipment_create' %}" class="bsa-tab bsa-tab-new {% if request.resolver_match.url_name == 'shipment_create' %}active{% endif %}" aria-label="New shipment">
+    <span class="bsa-newdot"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></span><span>New</span>
+  </a>
+  <a href="{% url 'warehouse:receipt_list' %}" class="bsa-tab {% if 'receipt' in request.resolver_match.url_name %}active{% endif %}">
+    <svg viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 3v18l3-2 3 2 3-2 3 2 3-2 3 2V3l-3 2-3-2-3 2-3-2-3 2-3-2z"/></svg><span>Receipts</span>
+    {% if agent_pending_receipts %}<span class="bsa-tab-badge">{{ agent_pending_receipts }}</span>{% endif %}
+  </a>
+          <a href="{% url 'warehouse:receipt_manifest' %}" class="bsa-tab {% if 'manifest' in request.resolver_match.url_name %}active{% endif %}"><i class="fas fa-layer-group"></i> Manifest</a>
+  <button type="button" class="bsa-tab" onclick="document.getElementById('sidebarToggleMobile').click()" aria-label="Open menu">
+    <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg><span>Menu</span>
+  </button>
+</nav>
+
+<!-- Standalone App Footer -->
+<footer class="app-footer">
+  <div class="footer-container">
+    <div class="footer-top-row">
+      <div class="footer-brand-info">
+        <div class="footer-brand-name">BSA Door to Door</div>
+        <div class="footer-brand-desc">
+          Streamlining logistics, shipment dispatching, worker operations, and receipt validation through an enterprise agent workstation.
+        </div>
+      </div>
+
+      <div class="footer-meta-details">
+        <div class="footer-meta-col">
+          <span class="footer-meta-title">Operations</span>
+          <span class="footer-meta-link">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            Freight & Cargo Logistics
+          </span>
+        </div>
+
+        <div class="footer-meta-col">
+          <span class="footer-meta-title">Support & Queries</span>
+          <a href="tel:+233540191971" class="footer-meta-link">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            System Support
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom-row">
+      <div class="footer-copyright">
+        &copy; {% now "Y" %} BSA Door to Door Services. All rights reserved.
+      </div>
+
+      <div class="footer-developer-credit">
+        <span>Engineered & Developed by</span>
+        <a href="https://wa.me/233540191971" target="_blank" rel="noopener">
+          <svg class="svg-icon" viewBox="0 0 24 24" style="width: 0.9em; height: 0.9em;"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+          KoahCloud
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const desktopToggle = document.getElementById('sidebarToggleDesktop');
+    const mobileToggle = document.getElementById('sidebarToggleMobile');
+    const overlay = document.getElementById('sidebarOverlay');
+    const body = document.body;
+
+    function handleToggle() {
+      if (window.innerWidth >= 992) {
+        body.classList.toggle('sidebar-collapsed');
+        localStorage.setItem('agentSidebarCollapsed', body.classList.contains('sidebar-collapsed'));
+      } else {
+        body.classList.toggle('mobile-sidebar-active');
+        const isOpen = body.classList.contains('mobile-sidebar-active');
+        mobileToggle.setAttribute('aria-expanded', isOpen);
+      }
+    }
+
+    if (window.innerWidth >= 992 && localStorage.getItem('agentSidebarCollapsed') === 'true') {
+      body.classList.add('sidebar-collapsed');
+    }
+
+    if (desktopToggle) desktopToggle.addEventListener('click', handleToggle);
+    if (mobileToggle) mobileToggle.addEventListener('click', handleToggle);
+    
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        body.classList.remove('mobile-sidebar-active');
+        if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    document.querySelectorAll('[data-flash-message]').forEach(function(msg, i) {
+      setTimeout(function() {
+        msg.style.transition = 'opacity 0.4s ease, max-height 0.4s ease, margin 0.4s ease, padding 0.4s ease';
+        msg.style.opacity = '0';
+        msg.style.maxHeight = '0';
+        msg.style.marginBottom = '0';
+        msg.style.paddingTop = '0';
+        msg.style.paddingBottom = '0';
+        msg.style.overflow = 'hidden';
+      }, 4000 + (i * 300));
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 992) {
+        body.classList.remove('mobile-sidebar-active');
+        if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,242 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block title %}Reports - BSA Admin{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* rp-v2: every figure and record is its own card */
+  .rp-wrap { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
+  .rp-card { background: #fff; border: 1px solid var(--border-color, #e2e8f0); border-radius: 14px; padding: 16px 18px; min-width: 0; box-shadow: 0 2px 10px rgba(10, 22, 40, 0.03); }
+  .rp-h { margin: 8px 2px 0; font-size: 1.02rem; color: var(--admin-navy, #0b1f4d); font-family: 'Times New Roman', Times, serif; font-weight: 800; }
+  .rp-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .rp-presets a { text-decoration: none; padding: 7px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
+                  border: 1.5px solid var(--admin-navy, #0b1f4d); color: var(--admin-navy, #0b1f4d); background: rgba(11,31,77,0.05); }
+  .rp-presets a.active { background: var(--admin-navy, #0b1f4d); color: #fff; }
+  .rp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+  .rp-fields label { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #64748b; margin-bottom: 4px; }
+  .rp-fields input, .rp-fields select { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff; }
+  .rp-btn { padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; border: none; width: 100%; font-family: inherit; }
+  .rp-btn.primary { background: var(--admin-navy, #0b1f4d); color: #fff; }
+  .rp-btn.gold { background: var(--admin-gold, #d99a1b); color: #0b1f4d; }
+  .rp-note { font-size: 0.8rem; color: #64748b; margin: 10px 0 0; }
+  .rp-empty { padding: 18px; text-align: center; color: #64748b; }
+
+  /* standalone stat cards */
+  .rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .rp-stat { background: #fff; border: 1px solid var(--border-color, #e2e8f0); border-radius: 14px; padding: 14px 16px; min-width: 0; box-shadow: 0 2px 10px rgba(10, 22, 40, 0.03); }
+  .rp-stat .n { font-size: 1.5rem; font-weight: 800; color: var(--admin-navy, #0b1f4d); overflow-wrap: anywhere; }
+  .rp-stat .l { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #64748b; margin-top: 2px; }
+
+  .rp-scroll { overflow-x: auto; }
+  .rp-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 620px; }
+  .rp-table th { background: var(--admin-navy, #0b1f4d); color: #fff; text-align: left; padding: 9px 10px; font-size: 0.74rem; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+  .rp-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  .rp-table tr.total td { font-weight: 800; background: #f1f5f9; }
+  .rp-table .num { text-align: right; white-space: nowrap; }
+
+  .rp-only-mobile { display: none !important; }
+  .rp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+
+  .rp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rp-top a, .rp-top strong { font-weight: 800; font-size: 0.92rem; color: var(--admin-navy, #0b1f4d); text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .rp-line { font-size: 0.8rem; color: #475569; margin-top: 4px; overflow-wrap: anywhere; }
+  .rp-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eef2f6; font-size: 0.76rem; color: #64748b; flex-wrap: wrap; }
+  .rp-foot b { color: var(--admin-navy, #0b1f4d); }
+  .rp-per-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: #475569; margin-top: 6px; }
+  .rp-per-stats b { color: var(--admin-navy, #0b1f4d); }
+  .rp-card.total { background: #f1f5f9; }
+
+  @media (max-width: 767.98px) {
+    .rp-wrap { gap: 10px; margin-bottom: 16px; }
+    .rp-card { padding: 12px 14px; }
+    .rp-only-desktop { display: none !important; }
+    .rp-only-mobile { display: grid !important; }
+    .rp-list { grid-template-columns: 1fr; gap: 10px; }
+
+    .rp-presets { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -14px 12px; padding: 0 14px 4px; scrollbar-width: none; }
+    .rp-presets::-webkit-scrollbar { display: none; }
+    .rp-presets a { padding: 6px 12px; font-size: 0.78rem; flex-shrink: 0; }
+
+    .rp-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .rp-fields .rp-wide { grid-column: 1 / -1; }
+    .rp-btn { padding: 11px 8px; font-size: 0.82rem; }
+
+    .rp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .rp-stat { padding: 11px 12px; }
+    .rp-stat .n { font-size: 1.25rem; }
+    .rp-stat .l { font-size: 0.66rem; }
+    .rp-stat.wide { grid-column: 1 / -1; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rp-wrap">
+
+  <form method="get" class="rp-card">
+    <div class="rp-presets">
+      <a href="?preset=today" class="{% if preset == 'today' %}active{% endif %}">Today</a>
+      <a href="?preset=yesterday" class="{% if preset == 'yesterday' %}active{% endif %}">Yesterday</a>
+      <a href="?preset=week" class="{% if preset == 'week' %}active{% endif %}">This week</a>
+      <a href="?preset=month" class="{% if preset == 'month' %}active{% endif %}">This month</a>
+      <a href="?preset=last_month" class="{% if preset == 'last_month' %}active{% endif %}">Last month</a>
+      <a href="?preset=year" class="{% if preset == 'year' %}active{% endif %}">This year</a>
+      <a href="?preset=all" class="{% if preset == 'all' %}active{% endif %}">All time</a>
+    </div>
+    <div class="rp-fields">
+      <div><label for="rpFrom">From</label><input type="date" id="rpFrom" name="from" value="{{ d_from|date:'Y-m-d' }}"></div>
+      <div><label for="rpTo">To</label><input type="date" id="rpTo" name="to" value="{{ d_to|date:'Y-m-d' }}"></div>
+      <div><label for="rpGroup">Group by</label>
+        <select id="rpGroup" name="group">
+          <option value="day" {% if group == 'day' %}selected{% endif %}>Day</option>
+          <option value="month" {% if group == 'month' %}selected{% endif %}>Month</option>
+        </select></div>
+      <div><label for="rpStatus">Status</label>
+        <select id="rpStatus" name="status">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+      <div class="rp-wide"><label for="rpWorker">Registered by</label>
+        <select id="rpWorker" name="worker">
+          <option value="">Everyone</option>
+          {% for w in workers %}<option value="{{ w.pk }}" {% if worker == w.pk %}selected{% endif %}>{{ w.get_full_name|default:w.username }}</option>{% endfor %}
+        </select></div>
+      <div><button type="submit" class="rp-btn primary">Show report</button></div>
+      <div><button type="submit" name="export" value="csv" class="rp-btn gold">Download CSV</button></div>
+    </div>
+    <p class="rp-note">{{ d_from|date:"d M Y" }} to {{ d_to|date:"d M Y" }}. Shipments are counted by the day they were received; receipts by the day they were generated.</p>
+  </form>
+
+  <h3 class="rp-h">Summary</h3>
+  <div class="rp-grid">
+    <div class="rp-stat"><div class="n">{{ summary.shipments }}</div><div class="l">Shipments received</div></div>
+    <div class="rp-stat"><div class="n">{{ summary.qty }}</div><div class="l">Total items</div></div>
+    <div class="rp-stat"><div class="n">{{ summary.receipts }}</div><div class="l">Receipts generated</div></div>
+    <div class="rp-stat"><div class="n">{{ summary.delivered }}</div><div class="l">Delivered</div></div>
+    {% for m in money %}
+    <div class="rp-stat"><div class="n">{{ m.sym }}{{ m.total|floatformat:2 }}</div><div class="l">{{ m.code }} billed</div></div>
+    <div class="rp-stat"><div class="n">{{ m.sym }}{{ m.paid|floatformat:2 }}</div><div class="l">{{ m.code }} paid</div></div>
+    <div class="rp-stat wide"><div class="n">{{ m.sym }}{{ m.owed|floatformat:2 }}</div><div class="l">{{ m.code }} still owed</div></div>
+    {% endfor %}
+  </div>
+
+  <h3 class="rp-h" id="rp-manifests">Manifests</h3>
+  {% if manifests %}
+  <div class="rp-list" style="display:grid;">
+    {% for m in manifests %}
+    <div class="rp-card">
+      <div class="rp-top"><strong>Manifest {{ m.pk }}</strong><a href="{% url 'admin_panel:receipt_manifest_file' m.pk %}" target="_blank" rel="noopener">Open</a></div>
+      <div class="rp-line">Created {{ m.created_at|date:"d M Y" }} at {{ m.created_at|date:"H:i" }}{% if m.created_by %} by {{ m.created_by.get_full_name|default:m.created_by.username }}{% endif %}</div>
+      <div class="rp-per-stats"><span><b>{{ m.receipt_count }}</b> receipt{{ m.receipt_count|pluralize }}</span></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="rp-card rp-empty">No manifest was created in this period.</div>
+  {% endif %}
+  {% if unmanifested %}<p class="rp-note"><b>{{ unmanifested }}</b> receipt{{ unmanifested|pluralize }} not in a manifest yet. <a href="{% url 'admin_panel:receipt_manifest' %}">Go to manifests</a></p>{% endif %}
+
+  <h3 class="rp-h">By {{ group }}</h3>
+  {% if periods %}
+  <div class="rp-card rp-only-desktop">
+    <div class="rp-scroll">
+      <table class="rp-table">
+        <thead>
+          <tr>
+            <th>{% if group == 'month' %}Month{% else %}Day{% endif %}</th>
+            <th class="num">Shipments</th><th class="num">Items</th><th class="num">Receipts</th>
+            {% for c in cur_codes %}<th class="num">{{ c }} billed</th><th class="num">{{ c }} paid</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in periods %}
+          <tr>
+            <td>{{ row.label }}</td>
+            <td class="num">{{ row.shipments }}</td><td class="num">{{ row.qty }}</td><td class="num">{{ row.receipts }}</td>
+            {% for m in row.money %}<td class="num">{{ m.sym }}{{ m.total|floatformat:2 }}</td><td class="num">{{ m.sym }}{{ m.paid|floatformat:2 }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+          <tr class="total">
+            <td>Total</td>
+            <td class="num">{{ summary.shipments }}</td><td class="num">{{ summary.qty }}</td><td class="num">{{ summary.receipts }}</td>
+            {% for m in money %}<td class="num">{{ m.sym }}{{ m.total|floatformat:2 }}</td><td class="num">{{ m.sym }}{{ m.paid|floatformat:2 }}</td>{% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="rp-list rp-only-mobile">
+    {% for row in periods %}
+    <div class="rp-card">
+      <div class="rp-top"><strong>{{ row.label }}</strong></div>
+      <div class="rp-per-stats"><span><b>{{ row.shipments }}</b> shipments</span><span><b>{{ row.qty }}</b> items</span><span><b>{{ row.receipts }}</b> receipts</span></div>
+      {% for m in row.money %}{% if m.total or m.paid %}
+      <div class="rp-foot"><span>{{ m.code }} billed <b>{{ m.sym }}{{ m.total|floatformat:2 }}</b></span><span>paid <b>{{ m.sym }}{{ m.paid|floatformat:2 }}</b></span></div>
+      {% endif %}{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="rp-card total">
+      <div class="rp-top"><strong>Total</strong></div>
+      <div class="rp-per-stats"><span><b>{{ summary.shipments }}</b> shipments</span><span><b>{{ summary.qty }}</b> items</span><span><b>{{ summary.receipts }}</b> receipts</span></div>
+      {% for m in money %}
+      <div class="rp-foot"><span>{{ m.code }} billed <b>{{ m.sym }}{{ m.total|floatformat:2 }}</b></span><span>paid <b>{{ m.sym }}{{ m.paid|floatformat:2 }}</b></span></div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="rp-card rp-empty">Nothing was received or generated in this period.</div>
+  {% endif %}
+
+  <h3 class="rp-h">Shipments in this period</h3>
+  {% if detail %}
+  <div class="rp-card rp-only-desktop">
+    <div class="rp-scroll">
+      <table class="rp-table">
+        <thead>
+          <tr><th>Date</th><th>Tracking</th><th>Receipt</th><th>Sender</th><th>Recipient</th><th>Items</th><th>Status</th><th>By</th><th class="num">Total</th><th class="num">Paid</th></tr>
+        </thead>
+        <tbody>
+          {% for row in detail %}
+          <tr>
+            <td>{{ row.s.created_at|date:"d M Y" }}</td>
+            <td><a href="{% url 'admin_panel:shipment_detail' row.s.pk %}">{{ row.s.tracking_number }}</a></td>
+            <td>{% if row.r %}{{ row.r.receipt_number }}{% else %}&mdash;{% endif %}</td>
+            <td>{{ row.s.sender_name }}</td>
+            <td>{{ row.s.recipient_name }}</td>
+            <td>{{ row.s.description }}</td>
+            <td>{{ row.s.get_status_display }}</td>
+            <td>{{ row.by }}</td>
+            <td class="num">{% if row.r %}{{ row.sym }}{{ row.r.total_amount|floatformat:2 }}{% else %}&mdash;{% endif %}</td>
+            <td class="num">{% if row.r %}{{ row.sym }}{{ row.r.amount_paid|floatformat:2 }}{% else %}&mdash;{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="rp-list rp-only-mobile">
+    {% for row in detail %}
+    <div class="rp-card">
+      <div class="rp-top">
+        <a href="{% url 'admin_panel:shipment_detail' row.s.pk %}">{{ row.s.tracking_number }}</a>
+        <span class="kc-pill st-{{ row.s.status }}"><i></i>{{ row.s.get_status_display }}</span>
+      </div>
+      <div class="rp-line">{{ row.s.sender_name }} &rarr; {{ row.s.recipient_name }}</div>
+      {% if row.s.description %}<div class="rp-line">{{ row.s.description }}</div>{% endif %}
+      <div class="rp-foot">
+        <span>{{ row.s.created_at|date:"d M Y" }}{% if row.r %} &middot; Receipt {{ row.r.receipt_number }}{% endif %}{% if row.by %} &middot; {{ row.by }}{% endif %}</span>
+        {% if row.r %}<span><b>{{ row.sym }}{{ row.r.total_amount|floatformat:2 }}</b> billed &middot; {{ row.sym }}{{ row.r.amount_paid|floatformat:2 }} paid</span>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% if detail_truncated %}<p class="rp-note">Showing the newest {{ detail|length }} of {{ detail_total }} shipments. Download the CSV to get all of them.</p>{% endif %}
+  {% else %}
+  <div class="rp-card rp-empty">No shipments in this period.</div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,136 @@
+/*
+ * responsive-fixes.css
+ * Additive, non-destructive fixes for mobile layout issues.
+ * Does NOT touch admin_panel.css — safe to load alongside it on any page
+ * (admin or agent) that has a .table-responsive wrapper, a page header,
+ * or buttons that need to stack on small screens.
+ */
+
+/* Prevent any accidental full-page horizontal scroll/overflow */
+html, body {
+  max-width: 100%;
+}
+
+/* Tables scroll horizontally WITHIN their own container instead of
+   blowing out the whole page layout (fixes the sliced-off columns
+   seen on shipment_list / receipt_list on phone screens) */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-responsive table {
+  min-width: 640px; /* table keeps its natural layout, scrolls instead of squashing */
+}
+
+/* Page headers with a title + action button: stack vertically on mobile
+   instead of overflowing side by side */
+@media (max-width: 991.98px) {
+  .page-header-admin {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .page-header-admin > div:last-child,
+  .page-header-admin a.btn,
+  .page-header-admin > div[style*="display:flex"] {
+    width: 100%;
+  }
+  .page-header-admin a.btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+
+/* Global font override - added by Set-TimesNewRoman.ps1 */
+* {
+    font-family: 'Times New Roman', Times, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', serif;
+}
+
+/* Global font override - added by Set-TimesNewRoman.ps1 */
+* {
+    font-family: 'Times New Roman', Times, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', serif !important;
+}
+
+/* ============================================================
+   Mobile sidebar fix - added by Fix-MobileSidebar.ps1
+   The sidebar was position:fixed with no hidden default state,
+   so it sat permanently on top of page content on small screens.
+   This hides it off-screen by default and slides it in only when
+   body.mobile-sidebar-active is toggled by the existing JS.
+   ============================================================ */
+@media (max-width: 991.98px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  body.mobile-sidebar-active .sidebar {
+    transform: translateX(0);
+  }
+
+  .agent-main {
+    margin-left: 0 !important;
+    width: 100%;
+  }
+
+  #sidebarOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 99;
+  }
+  body.mobile-sidebar-active #sidebarOverlay {
+    display: block;
+  }
+
+  /* Fallback: force any un-wrapped <table> to scroll horizontally
+     rather than blow out the page (covers templates missing
+     .table-responsive wrapper) */
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+}
+
+/* overflow fixes - added after real-browser scroll test */
+
+/* Inputs with width:100% plus padding/border must not spill out of their box */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  /* worker profile: grid had a 600px column */
+  .profile-main-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .profile-main-grid > * { min-width: 0; max-width: 100%; overflow-x: auto; }
+  /* receipt preview / control panel: let the grid column shrink */
+  .control-panel-engine,
+  .control-panel-engine > * { min-width: 0; max-width: 100%; }
+}
+
+@media (max-width: 575.98px) {
+  /* width:100% + padding + border made these wider than the screen */
+  .btn-gold,
+  .btn-outline-cancel,
+  .ledger-reference { box-sizing: border-box; max-width: 100%; }
+  .ledger-reference { white-space: normal; overflow-wrap: anywhere; }
+  .page-header-admin > *,
+  .form-actions > * { min-width: 0; max-width: 100%; }
+}
+
+/* Restore Font Awesome icon fonts (the global Times New Roman rule broke them) */
+.fa, .fas, .fa-solid, .far, .fa-regular {
+  font-family: "Font Awesome 6 Free" !important;
+}
+.fa-brands, .fab {
+  font-family: "Font Awesome 6 Brands" !important;
+}
+.fas, .fa-solid, .fa { font-weight: 900 !important; }
+.far, .fa-regular { font-weight: 400 !important; }

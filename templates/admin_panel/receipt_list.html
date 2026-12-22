@@ -1,0 +1,506 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Receipts - BSA Admin{% endblock %}
+{% block page_title %}Receipts Management{% endblock %}
+
+{% block content %}
+{# manifest-banner #}
+<a href="{% url 'admin_panel:receipt_manifest' %}" style="display:block; text-decoration:none; background:#0b1f4d; color:#ffffff; border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:0.88rem;">
+  {% if last_manifest %}
+    <strong>Manifest {{ last_manifest.pk }}</strong> was created on {{ last_manifest.created_at|date:"d M Y" }} at {{ last_manifest.created_at|date:"H:i" }}
+    ({{ last_manifest.receipt_count }} receipt{{ last_manifest.receipt_count|pluralize }}).
+    {% if unmanifested_count %}<span style="color:#d99a1b; font-weight:700;">{{ unmanifested_count }} new receipt{{ unmanifested_count|pluralize }} waiting for the next manifest.</span>{% else %}No new receipts waiting.{% endif %}
+  {% else %}
+    No manifest has been created yet.{% if unmanifested_count %} <span style="color:#d99a1b; font-weight:700;">{{ unmanifested_count }} receipt{{ unmanifested_count|pluralize }} ready for Manifest 1.</span>{% endif %}
+  {% endif %}
+  &nbsp;&rsaquo;
+</a>
+
+<style>
+  /* Localized visual optimizations adhering to the premium dark/light layout grid */
+  .bsa-table tbody tr:hover {
+    background-color: rgba(10, 22, 40, 0.02) !important;
+  }
+
+  .bsa-table tbody tr.receipt-row {
+    cursor: pointer;
+  }
+  
+  .action-btn-trigger:hover {
+    background: var(--admin-navy) !important;
+    color: #ffffff !important;
+    border-color: var(--admin-navy) !important;
+  }
+
+  .action-btn-gold-trigger:hover {
+    background: #b87f10 !important; /* Slightly darker gold on hover */
+    transform: translateY(-1px);
+  }
+
+  .tracking-chip-node:hover {
+    background: var(--admin-navy) !important;
+    color: #ffffff !important;
+  }
+
+  /* Receipt detail modal */
+  .receipt-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 22, 40, 0.55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .receipt-modal-overlay.open {
+    display: flex;
+  }
+  .receipt-modal {
+    background: #ffffff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(10, 22, 40, 0.25);
+  }
+  .receipt-modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: #ffffff;
+    border-radius: 14px 14px 0 0;
+  }
+  .receipt-modal-header h3 {
+    margin: 0;
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--admin-navy);
+  }
+  .receipt-modal-close {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    color: #64748b;
+    cursor: pointer;
+    padding: 6px;
+    line-height: 1;
+  }
+  .receipt-modal-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .receipt-modal-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 0.88rem;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--border-color);
+  }
+  .receipt-modal-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .receipt-modal-row .label {
+    color: #64748b;
+    font-weight: 600;
+  }
+  .receipt-modal-row .value {
+    color: #0f172a;
+    font-weight: 700;
+    text-align: right;
+  }
+  .receipt-modal-footer {
+    padding: 16px 24px 22px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+</style>
+
+<!-- ADMINISTRATIVE CORE HEADER LAYER -->
+<div class="page-header-admin" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 2rem;">
+  <div>
+    <h1 style="font-family: 'Times New Roman', Times, serif; font-weight: 800; font-size: 1.85rem; color: var(--admin-navy); margin: 0 0 6px 0; letter-spacing: -0.5px;">Receipts Log</h1>
+    <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem; font-weight: 500;">Authorize, re-compile, and distribute verified transactional invoice sheets.</p>
+  </div>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <a href="{% url 'admin_panel:receipt_bulk_download' %}" class="action-btn-gold-trigger" style="background: var(--admin-gold); color: #0b1f4d; text-decoration: none; padding: 11px 20px; font-size: 0.85rem; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; transition: var(--transition-smooth); border: none; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15);">
+      <i class="fas fa-file-archive"></i> Download All Invoices
+    </a>
+    <a href="{% url 'admin_panel:shipment_list' %}" style="border: 1.5px solid #0b1f4d; color: #0b1f4d; text-decoration: none; padding: 9.5px 20px; font-size: 0.85rem; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; background: rgba(11,31,77,0.06);">
+      <i class="fas fa-boxes"></i> Back to Shipments
+    </a>
+  </div>
+</div>
+
+<!-- SYSTEM RUNTIME FEEDBACK ALERTS -->
+{% if messages %}
+<div class="messages-container" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 2rem;">
+  {% for m in messages %}
+  <div class="alert alert-{{ m.tags }}" style="padding: 16px 24px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 12px; border: none; border-left: 4px solid transparent; box-shadow: 0 2px 12px rgba(0,0,0,0.02);
+    {% if m.tags == 'success' %} background: #e6f7ed; color: #16a34a; border-left-color: #10b981;
+    {% elif m.tags == 'error' or m.tags == 'danger' %} background: #fef2f2; color: #dc2626; border-left-color: #ef4444;
+    {% else %} background: #eff6ff; color: #2563eb; border-left-color: #3b82f6; {% endif %}">
+    <i class="fas {% if m.tags == 'success' %}fa-check-circle{% elif m.tags == 'error' or m.tags == 'danger' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}" style="font-size: 1.1rem;"></i>
+    <span>{{ m }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<form method="GET" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:24px;">
+  <div style="position:relative; flex:1; min-width:260px;">
+    <i class="fas fa-search" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:0.85rem;"></i>
+    <input type="text" name="q" placeholder="Search receipt #, tracking #, recipient..." value="{{ q|default:'' }}" style="width:100%; padding:10px 12px 10px 38px; border:1px solid var(--border-color); border-radius:8px; font-size:0.88rem; box-sizing:border-box;">
+  </div>
+  <select name="status" onchange="this.form.submit()" style="padding:10px 16px; border:1px solid var(--border-color); border-radius:8px; font-size:0.88rem; background:#ffffff; height:42px;">
+    <option value="">All Statuses</option>
+    {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" style="height:42px; display:inline-flex; align-items:center; gap:8px; background:#0b1f4d; color:#ffffff; border:none; padding:0 16px; font-weight:700; border-radius:8px; cursor:pointer;"><i class="fas fa-filter"></i> Filter</button>
+  {% if q or selected_status %}
+    <a href="{% url 'admin_panel:receipt_list' %}" style="height:42px; display:inline-flex; align-items:center; padding:0 16px; border:1.5px solid var(--border-color); color:#1e293b; text-decoration:none; border-radius:8px; font-weight:600;">Clear</a>
+  {% endif %}
+</form>
+
+<!-- LOGISTICS DATA REGISTER TABLE CARD -->
+<div class="card" style="background: #ffffff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 4px 24px rgba(10, 22, 40, 0.03); overflow: hidden; margin-bottom: 2rem;">
+  <div class="table-responsive" style="overflow-x: auto; width: 100%;">
+    <table class="bsa-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; vertical-align: middle;">
+      <thead>
+        <tr style="background: #fafbfc; border-bottom: 1px solid var(--border-color);">
+          <th style="padding: 12px 20px; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px; width: 80px;">ID</th>
+          <th style="padding: 12px 16px; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px;">Reference No.</th>
+          <th style="padding: 12px 16px; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px;">Recipient</th>
+          <th style="padding: 12px 16px; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px;">Agent</th>
+          <th style="padding: 18px 20px; text-align: right; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px;">Paid</th>
+          <th style="padding: 18px 20px; text-align: right; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px;">Owed</th>
+          <th style="padding: 18px 20px; text-align: right; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px;">Total</th>
+          <th style="padding: 12px 16px; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px; text-align: center; width: 110px;">Status</th>
+          <th style="padding: 12px 16px; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px;">Timestamp</th>
+          <th style="padding: 12px 16px; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px; text-align: center; width: 130px;">Document</th>
+          <th style="padding: 18px 24px; text-align: right; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.75px; width: 220px;">Operations</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for receipt in receipts %}
+        <tr class="receipt-row" data-receipt-id="{{ receipt.pk }}" style="border-bottom: 1px solid #f1f5f9; transition: var(--transition-smooth);">
+
+          <!-- Hidden JSON payload for this row, read by the modal script on click -->
+          <script type="application/json" class="receipt-data" data-receipt-id="{{ receipt.pk }}">
+            {
+              "receiptNumber": "{{ receipt.receipt_number|escapejs }}",
+              "referenceNo": "{{ receipt.shipment.tracking_number|escapejs }}",
+              "recipientName": "{{ receipt.shipment.recipient_name|escapejs }}",
+              "senderName": "{{ receipt.shipment.sender_name|escapejs }}",
+              "agentName": "{% if receipt.generated_by %}{{ receipt.generated_by.get_full_name|default:receipt.generated_by.username|escapejs }}{% else %}Unknown{% endif %}",
+              "approvedBy": "{% if receipt.approved_by %}{{ receipt.approved_by.get_full_name|default:receipt.approved_by.username|escapejs }}{% else %}—{% endif %}",
+              "currency": "{{ receipt.currency_symbol|escapejs }}",
+              "amountPaid": "{{ receipt.amount_paid|default:'0' }}",
+              "amountOwed": "{{ receipt.amount_owed|default:'0' }}",
+              "totalAmount": "{{ receipt.total_amount|default:'0' }}",
+              "status": "{{ receipt.get_status_display|escapejs }}",
+              "createdAt": "{{ receipt.created_at|date:'d M Y, H:i' }}",
+              "pdfUrl": "{% if receipt.pdf_file %}{{ receipt.pdf_path|escapejs }}{% endif %}",
+              "shipmentUrl": "{% url 'admin_panel:shipment_detail' receipt.shipment.pk %}",
+              "regenerateUrl": "{% url 'admin_panel:receipt_generate' receipt.shipment.pk %}",
+              "activity": [
+                {% for u in receipt.shipment.status_updates.all %}
+                {
+                  "status": "{{ u.get_status_display|escapejs }}",
+                  "note": "{{ u.note|default:''|escapejs }}",
+                  "location": "{{ u.location|default:''|escapejs }}",
+                  "updatedBy": "{% if u.updated_by %}{{ u.updated_by.get_full_name|default:u.updated_by.username|escapejs }}{% else %}—{% endif %}",
+                  "createdAt": "{{ u.created_at|date:'d M Y, H:i' }}"
+                }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+              ],
+              "receiptsIssued": [
+                {% for r in receipt.shipment.receipts.all %}
+                {
+                  "receiptNumber": "{{ r.receipt_number|escapejs }}",
+                  "status": "{{ r.get_status_display|escapejs }}",
+                  "currency": "{{ r.currency_symbol|escapejs }}",
+                  "amountPaid": "{{ r.amount_paid|default:'0' }}",
+                  "amountOwed": "{{ r.amount_owed|default:'0' }}",
+                  "totalAmount": "{{ r.total_amount|default:'0' }}",
+                  "generatedBy": "{% if r.generated_by %}{{ r.generated_by.get_full_name|default:r.generated_by.username|escapejs }}{% else %}—{% endif %}",
+                  "createdAt": "{{ r.created_at|date:'d M Y, H:i' }}",
+                  "pdfUrl": "{% if r.pdf_file %}{{ r.pdf_path|escapejs }}{% endif %}",
+                  "isCurrent": {% if r.pk == receipt.pk %}true{% else %}false{% endif %}
+                }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+              ]
+            }
+          </script>
+
+          <!-- Primary Key Token -->
+          <td style="padding: 16px 24px; font-family: 'Times New Roman', Times, serif; font-weight: 600; color: var(--text-muted);">
+            #{{ receipt.receipt_number }}
+          </td>
+
+          <!-- Interactive Tracking Chip Anchor -->
+          <td style="padding: 16px 20px;">
+            <a href="{% url 'admin_panel:shipment_detail' receipt.shipment.pk %}" onclick="event.stopPropagation();" style="text-decoration: none; display: inline-block;">
+              <span class="tracking-chip-node" style="font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.78rem; background: rgba(10, 22, 40, 0.05); color: var(--admin-navy); padding: 5px 10px; border-radius: 6px; letter-spacing: 0.25px; transition: var(--transition-smooth); display: inline-flex; align-items: center; gap: 4px;">
+                <i class="fas fa-hashtag" style="font-size: 0.65rem; opacity: 0.6;"></i>{{ receipt.shipment.tracking_number }}
+              </span>
+            </a>
+          </td>
+
+          <!-- Recipient Identifier Name -->
+          <td style="padding: 16px 20px; font-weight: 600; color: #1e293b;">
+            {{ receipt.shipment.recipient_name }}
+          </td>
+
+          <!-- Auditing Agent Field -->
+          <td style="padding: 16px 20px; font-size: 0.85rem; color: #475569; font-weight: 500;">
+            {% if receipt.generated_by %}{{ receipt.generated_by.get_full_name|default:receipt.generated_by.username }}{% else %}<span style="font-style: italic; color: #94a3b8;">Unknown</span>{% endif %}
+          </td>
+
+          <!-- Amount Paid -->
+          <td style="padding: 16px 20px; text-align: right; font-weight: 700; color: #0f172a; font-family: 'Times New Roman', Times, serif;">
+            {{ receipt.currency_symbol }}{{ receipt.amount_paid }}
+          </td>
+
+          <!-- Amount Owed -->
+          <td style="padding: 16px 20px; text-align: right; font-weight: 700; color: {% if receipt.amount_owed > 0 %}#b91c1c{% else %}#15803d{% endif %}; font-family: 'Times New Roman', Times, serif;">
+            {{ receipt.currency_symbol }}{{ receipt.amount_owed }}
+          </td>
+
+          <!-- Total -->
+          <td style="padding: 16px 20px; text-align: right; font-weight: 700; color: #0f172a; font-family: 'Times New Roman', Times, serif;">
+            {{ receipt.currency_symbol }}{{ receipt.total_amount }}
+          </td>
+
+          <!-- Categorized Status Badges -->
+          <td style="padding: 16px 20px; text-align: center;">
+            {% if receipt.status == 'approved' %}
+              <span class="badge" style="font-size: 0.72rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; display: inline-block; background: #dcfce7; color: #16a34a; letter-spacing: 0.25px; text-transform: uppercase;">Approved</span>
+            {% elif receipt.status == 'pending' %}
+              <span class="badge" style="font-size: 0.72rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; display: inline-block; background: #fef3c7; color: #b87f10; letter-spacing: 0.25px; text-transform: uppercase;">Pending</span>
+            {% else %}
+              <span class="badge" style="font-size: 0.72rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; display: inline-block; background: #fee2e2; color: #dc2626; letter-spacing: 0.25px; text-transform: uppercase;">Rejected</span>
+            {% endif %}
+          </td>
+
+          <!-- Audit Datetime String -->
+          <td style="padding: 16px 20px; color: #64748b; font-size: 0.82rem; font-weight: 500;">
+            {{ receipt.created_at|date:"d M Y H:i" }}
+          </td>
+
+          <!-- Static Media Server Status Link -->
+          <td style="padding: 16px 20px; text-align: center;">
+            {% if receipt.pdf_file %}
+              <a href="{{ receipt.pdf_path }}" target="_blank" onclick="event.stopPropagation();" style="border: none; color: #ffffff; text-decoration: none; padding: 6px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; transition: var(--transition-smooth); background: var(--admin-navy); box-shadow: 0 1px 4px rgba(10, 22, 40, 0.2);">
+                <i class="fas fa-file-pdf"></i> View PDF
+              </a>
+            {% else %}
+              <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 500; font-style: italic; display: inline-flex; align-items: center; gap: 4px;"><i class="fas fa-ban" style="font-size: 0.72rem;"></i> Uncompiled</span>
+            {% endif %}
+          </td>
+
+          <!-- Interactive Operations Cell -->
+          <td style="padding: 16px 24px; text-align: right; white-space: nowrap;" onclick="event.stopPropagation();">
+            <div style="display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; width: 100%;">
+              {% if receipt.status == 'pending' %}
+              <form method="post" action="{% url 'admin_panel:receipt_approve' receipt.pk %}" style="margin: 0; display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="action-btn-gold-trigger" style="background: var(--admin-gold); color: #0b1f4d; border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: var(--transition-smooth);">
+                  <i class="fas fa-check-shield"></i> Approve
+                </button>
+              </form>
+              {% endif %}
+              <a href="{% url 'admin_panel:receipt_generate' receipt.shipment.pk %}" title="Edit / Re-generate receipt" style="border: none; color: #ffffff; text-decoration: none; padding: 6px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; transition: var(--transition-smooth); background: var(--admin-navy); box-shadow: 0 1px 4px rgba(10, 22, 40, 0.2);">
+                <i class="fas fa-pen-to-square" style="font-size: 0.72rem;"></i> Edit
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <!-- MANIFEST HOLLOW RETRIEVAL STATE -->
+        <tr>
+          <td colspan="11" style="padding: 0;">
+            <div class="empty-state" style="padding: 100px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #64748b;">
+              <div style="width: 64px; height: 64px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 4px;">
+                <i class="fas fa-file-invoice" style="font-size: 1.75rem; color: #94a3b8;"></i>
+              </div>
+              <h3 style="margin: 0; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 1.25rem; color: var(--admin-navy);">No invoices compiled</h3>
+              <p style="margin: 0; font-weight: 500; font-size: 0.95rem; max-width: 440px; line-height: 1.6; color: #94a3b8;">The transactional database is empty. Generated customer transaction reports and ledger vouchers will dynamically assemble here.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- COMPONENT-BASED DJANGO PAGINATION LAYER -->
+  {% if receipts.has_other_pages %}
+  <div class="pagination" style="padding: 20px 32px; background: #fafbfc; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+    <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">
+      Showing balance entries <span style="color: var(--admin-navy); font-weight: 700;">Page {{ receipts.number }}</span> of {{ receipts.paginator.num_pages }}
+    </div>
+    <div style="display: inline-flex; align-items: center; gap: 8px;">
+      {% if receipts.has_previous %}
+        <a href="?page={{ receipts.previous_page_number }}" style="border: 1.5px solid #0b1f4d; color: #0b1f4d; text-decoration: none; padding: 6px 14px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; background: rgba(11,31,77,0.06); display: inline-flex; align-items: center; gap: 6px;">
+          <i class="fas fa-chevron-left" style="font-size: 0.7rem;"></i> Prev
+        </a>
+      {% endif %}
+
+      {% if receipts.has_next %}
+        <a href="?page={{ receipts.next_page_number }}" style="border: 1.5px solid #0b1f4d; color: #0b1f4d; text-decoration: none; padding: 6px 14px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; background: rgba(11,31,77,0.06); display: inline-flex; align-items: center; gap: 6px;">
+          Next <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- RECEIPT DETAIL MODAL -->
+<div class="receipt-modal-overlay" id="receiptModalOverlay">
+  <div class="receipt-modal" role="dialog" aria-modal="true">
+    <div class="receipt-modal-header">
+      <h3 id="receiptModalTitle">Receipt Details</h3>
+      <button type="button" class="receipt-modal-close" id="receiptModalClose" aria-label="Close">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="receipt-modal-body" id="receiptModalBody">
+      <!-- populated by JS -->
+    </div>
+    <div class="receipt-modal-footer" id="receiptModalFooter">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('receiptModalOverlay');
+  var titleEl = document.getElementById('receiptModalTitle');
+  var bodyEl = document.getElementById('receiptModalBody');
+  var footerEl = document.getElementById('receiptModalFooter');
+  var closeBtn = document.getElementById('receiptModalClose');
+
+  function row(label, value) {
+    return '<div class="receipt-modal-row"><span class="label">' + label + '</span><span class="value">' + value + '</span></div>';
+  }
+
+  function sectionHeading(text) {
+    return '<div style="font-family: Times New Roman, Times, serif; font-weight:800; font-size:0.78rem; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-top:6px;">' + text + '</div>';
+  }
+
+  function activityItem(a) {
+    return '<div style="padding:10px 0; border-bottom:1px dashed var(--border-color);">' +
+      '<div style="display:flex; justify-content:space-between; gap:10px;">' +
+        '<span style="font-weight:700; font-size:0.85rem; color:#0f172a;">' + a.status + '</span>' +
+        '<span style="font-size:0.76rem; color:#94a3b8;">' + a.createdAt + '</span>' +
+      '</div>' +
+      (a.note ? '<div style="font-size:0.82rem; color:#475569; margin-top:3px;">' + a.note + '</div>' : '') +
+      '<div style="font-size:0.76rem; color:#64748b; margin-top:3px;">by ' + a.updatedBy + (a.location ? ' &bull; ' + a.location : '') + '</div>' +
+    '</div>';
+  }
+
+  function receiptIssuedItem(r) {
+    var highlight = r.isCurrent ? 'background: rgba(217,154,27,0.08); border-radius:8px; padding:8px 10px;' : 'padding:8px 10px;';
+    var pdfLink = r.pdfUrl
+      ? '<a href="' + r.pdfUrl + '" target="_blank" style="font-size:0.75rem; font-weight:700; color: var(--admin-navy); text-decoration:none;"><i class="fas fa-print"></i> Print</a>'
+      : '<span style="font-size:0.75rem; color:#94a3b8; font-style:italic;">No PDF</span>';
+    return '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px dashed var(--border-color); ' + highlight + '">' +
+      '<div>' +
+        '<div style="font-weight:700; font-size:0.83rem; color:#0f172a;">#' + r.receiptNumber + (r.isCurrent ? ' <span style="font-size:0.68rem; color:var(--admin-gold); font-weight:800;">(this one)</span>' : '') + '</div>' +
+        '<div style="font-size:0.75rem; color:#64748b; margin-top:2px;">' + r.createdAt + ' &bull; ' + r.generatedBy + '</div>' +
+      '</div>' +
+      '<div style="text-align:right;">' +
+        '<div style="font-size:0.8rem; font-weight:700; color:#0f172a;">' + r.currency + r.totalAmount + '</div>' +
+        pdfLink +
+      '</div>' +
+    '</div>';
+  }
+
+  function openModalForReceipt(id) {
+    var script = document.querySelector('.receipt-data[data-receipt-id="' + id + '"]');
+    if (!script) return;
+    var data;
+    try {
+      data = JSON.parse(script.textContent);
+    } catch (e) {
+      return;
+    }
+
+    titleEl.textContent = 'Receipt #' + data.receiptNumber;
+
+    var html =
+      row('Reference No.', data.referenceNo) +
+      row('Status', data.status) +
+      row('Recipient', data.recipientName) +
+      row('Sender', data.senderName) +
+      row('Generated By', data.agentName) +
+      row('Approved By', data.approvedBy) +
+      row('Amount Paid', data.currency + data.amountPaid) +
+      row('Amount Owed', data.currency + data.amountOwed) +
+      row('Total', data.currency + data.totalAmount) +
+      row('Created', data.createdAt);
+
+    html += sectionHeading('Activity Trail');
+    if (data.activity && data.activity.length) {
+      html += '<div>' + data.activity.map(activityItem).join('') + '</div>';
+    } else {
+      html += '<div style="font-size:0.82rem; color:#94a3b8; padding:6px 0;">No status updates recorded for this shipment.</div>';
+    }
+
+    html += sectionHeading('Receipts Issued');
+    if (data.receiptsIssued && data.receiptsIssued.length) {
+      html += '<div>' + data.receiptsIssued.map(receiptIssuedItem).join('') + '</div>';
+    } else {
+      html += '<div style="font-size:0.82rem; color:#94a3b8; padding:6px 0;">No other receipts for this shipment.</div>';
+    }
+
+    bodyEl.innerHTML = html;
+
+    var footerHtml = '';
+    if (data.pdfUrl) {
+      footerHtml += '<a href="' + data.pdfUrl + '" target="_blank" class="action-btn-gold-trigger" style="background: var(--admin-gold); color: #0b1f4d; text-decoration: none; padding: 9px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; border: none;"><i class="fas fa-print"></i> Print</a>';
+    } else {
+      footerHtml += '<a href="' + data.regenerateUrl + '" style="border: 1.5px solid #0b1f4d; color: #0b1f4d; text-decoration: none; padding: 9px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; background: rgba(11,31,77,0.06);"><i class="fas fa-sync-alt"></i> Generate PDF</a>';
+    }
+    footerHtml += '<a href="' + data.shipmentUrl + '" style="border: 1.5px solid #0b1f4d; color: #0b1f4d; text-decoration: none; padding: 9px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; background: rgba(11,31,77,0.06);"><i class="fas fa-box"></i> View Shipment</a>';
+    footerEl.innerHTML = footerHtml;
+
+    overlay.classList.add('open');
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+  }
+
+  document.querySelectorAll('tr.receipt-row').forEach(function (tr) {
+    tr.addEventListener('click', function () {
+      openModalForReceipt(tr.getAttribute('data-receipt-id'));
+    });
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+})();
+</script>
+{% endblock %}

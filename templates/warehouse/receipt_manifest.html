@@ -1,0 +1,165 @@
+{% extends 'warehouse/base_agent.html' %}
+{# mf-v2 #}
+{% block title %}Receipts Manifest - BSA Admin{% endblock %}
+{% block page_title %}Manifests{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mf-wrap { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
+  .mf-card { background: #fff; border: 1px solid var(--border-color, #e2e8f0); border-radius: 14px; padding: 16px; min-width: 0; box-shadow: 0 2px 10px rgba(10,22,40,0.03); }
+  .mf-title { margin: 0 0 4px; font-size: 1.15rem; font-weight: 800; color: var(--admin-navy, #0b1f4d); font-family: 'Times New Roman', Times, serif; }
+  .mf-h { margin: 8px 2px 0; font-size: 1.02rem; font-weight: 800; color: var(--admin-navy, #0b1f4d); font-family: 'Times New Roman', Times, serif; }
+  .mf-sub { margin: 0; font-size: 0.85rem; color: #64748b; }
+  .mf-ok { background: #f0fdf4; border-color: #bbf7d0; color: #14532d; }
+  .mf-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 10px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
+            text-decoration: none; border: none; cursor: pointer; font-family: inherit; text-align: center; width: 100%; box-sizing: border-box; }
+  .mf-btn.primary { background: var(--admin-navy, #0b1f4d); color: #fff; }
+  .mf-btn.gold { background: var(--admin-gold, #d99a1b); color: #0b1f4d; }
+  .mf-btn.soft { background: #f1f5f9; color: var(--admin-navy, #0b1f4d); }
+  .mf-btn.small { padding: 9px 6px; font-size: 0.8rem; }
+  .mf-btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .mf-big { font-size: 1.6rem; font-weight: 800; color: var(--admin-navy, #0b1f4d); }
+  .mf-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .mf-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .mf-fields label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #64748b; margin-bottom: 4px; }
+  .mf-fields input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff; }
+  details.mf-more summary { cursor: pointer; font-weight: 700; color: var(--admin-navy, #0b1f4d); font-size: 0.88rem; padding: 4px 0; }
+  .mf-money { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .mf-stat { background: #fff; border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; padding: 12px 14px; }
+  .mf-stat .n { font-size: 1.2rem; font-weight: 800; color: var(--admin-navy, #0b1f4d); overflow-wrap: anywhere; }
+  .mf-stat .l { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #64748b; margin-top: 2px; }
+  .mf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .mf-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mf-no { font-weight: 800; font-size: 1rem; color: var(--admin-navy, #0b1f4d); }
+  .mf-pill { padding: 4px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+  .mf-line { font-size: 0.82rem; color: #475569; margin-top: 4px; overflow-wrap: anywhere; }
+  .mf-amt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+  .mf-amt .n { font-weight: 800; font-size: 0.92rem; color: var(--admin-navy, #0b1f4d); }
+  .mf-amt .l { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #64748b; }
+  .mf-empty { text-align: center; padding: 22px; color: #64748b; }
+  @media (max-width: 767.98px) { .mf-wrap { gap: 10px; } .mf-card { padding: 13px; } .mf-list { grid-template-columns: 1fr; gap: 10px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mf-wrap">
+
+  {% if created %}
+  <div class="mf-card mf-ok">
+    <div class="mf-title" style="color:#14532d;">Manifest {{ created.pk }} created</div>
+    <p class="mf-sub" style="color:#166534;">{{ created.receipt_count }} receipt{{ created.receipt_count|pluralize }} saved on {{ created.created_at|date:"d M Y" }} at {{ created.created_at|date:"H:i" }}.</p>
+    <div class="mf-grid3">
+      <a class="mf-btn primary small" href="{% url 'warehouse:receipt_manifest_file' created.pk %}" target="_blank" rel="noopener">Open</a>
+      <a class="mf-btn gold small" href="{% url 'warehouse:receipt_manifest_file' created.pk %}?download=1">Download</a>
+      <button type="button" class="mf-btn soft small" data-print="{% url 'warehouse:receipt_manifest_file' created.pk %}">Print</button>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="mf-card">
+    <h2 class="mf-title">Create a manifest</h2>
+    <p class="mf-sub">A manifest is a saved batch of receipts. Each new manifest only takes receipts that are not in an earlier one, so nothing is missed or repeated.</p>
+    <div style="margin-top:12px;">
+      <span class="mf-big">{{ pending_total }}</span>
+      <span class="mf-sub">new receipt{{ pending_total|pluralize }} waiting{% if manifests %} since Manifest {{ manifests.0.pk }} ({{ manifests.0.created_at|date:"d M Y, H:i" }}){% endif %}</span>
+    </div>
+    <form method="post" action="{% url 'warehouse:receipt_manifest_create' %}" style="margin-top:12px;">
+      {% csrf_token %}
+      <input type="hidden" name="mode" value="new">
+      <button type="submit" class="mf-btn primary" {% if not pending_total %}disabled{% endif %}>Create new manifest{% if pending_total %} ({{ pending_total }} receipts){% endif %}</button>
+    </form>
+    <details class="mf-more" style="margin-top:12px;">
+      <summary>Or pick a date range instead</summary>
+      <form method="post" action="{% url 'warehouse:receipt_manifest_create' %}">
+        {% csrf_token %}
+        <input type="hidden" name="mode" value="period">
+        <div class="mf-fields">
+          <div><label for="mfFrom">From</label><input id="mfFrom" type="date" name="from"></div>
+          <div><label for="mfTo">To</label><input id="mfTo" type="date" name="to" value="{{ today|date:'Y-m-d' }}"></div>
+        </div>
+        <button type="submit" class="mf-btn soft">Create manifest for this period</button>
+      </form>
+    </details>
+  </div>
+
+  {% if money %}
+  <div class="mf-money">
+    {% for m in money %}
+    <div class="mf-stat"><div class="n">{{ m.sym }}{{ m.billed|floatformat:2 }}</div><div class="l">{{ m.code }} billed (new)</div></div>
+    <div class="mf-stat"><div class="n">{{ m.sym }}{{ m.paid|floatformat:2 }}</div><div class="l">{{ m.code }} paid</div></div>
+    <div class="mf-stat"><div class="n">{{ m.sym }}{{ m.owed|floatformat:2 }}</div><div class="l">{{ m.code }} still owed</div></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h3 class="mf-h">Saved manifests</h3>
+  {% if manifests %}
+  <div class="mf-list">
+    {% for m in manifests %}
+    <div class="mf-card">
+      <div class="mf-top"><span class="mf-no">Manifest {{ m.pk }}</span><span class="mf-pill" style="background:#0b1f4d14; color:#0b1f4d;">{{ m.receipt_count }} receipt{{ m.receipt_count|pluralize }}</span></div>
+      <div class="mf-line">Created {{ m.created_at|date:"d M Y" }} at {{ m.created_at|date:"H:i" }}{% if m.created_by %} by {{ m.created_by.get_full_name|default:m.created_by.username }}{% endif %}</div>
+      {% if m.period_start or m.period_end %}<div class="mf-line">Period: {{ m.period_start|date:"d M Y"|default:"start" }} to {{ m.period_end|date:"d M Y"|default:"now" }}</div>{% endif %}
+      <div class="mf-grid3">
+        <a class="mf-btn soft small" href="{% url 'warehouse:receipt_manifest_file' m.pk %}" target="_blank" rel="noopener">Open</a>
+        <a class="mf-btn soft small" href="{% url 'warehouse:receipt_manifest_file' m.pk %}?download=1">Download</a>
+        <button type="button" class="mf-btn soft small" data-print="{% url 'warehouse:receipt_manifest_file' m.pk %}">Print</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="mf-card mf-empty">No manifest yet. Tap "Create new manifest" to make Manifest 1.</div>
+  {% endif %}
+
+  <h3 class="mf-h">New receipts (go into the next manifest)</h3>
+  {% if pending %}
+  <div class="mf-list">
+    {% for r in pending %}
+    <div class="mf-card">
+      <div class="mf-top">
+        <span class="mf-no">No. {{ r.receipt_number }}</span>
+        <span class="mf-pill" style="background: {{ r.status_color }}18; color: {{ r.status_color }};">{{ r.get_status_display }}</span>
+      </div>
+      <div class="mf-line"><strong>{{ r.shipment.tracking_number }}</strong> &middot; {{ r.created_at|date:"d M Y" }}</div>
+      <div class="mf-line">{{ r.shipment.sender_name }} &rarr; {{ r.shipment.recipient_name }}</div>
+      <div class="mf-line">{{ r.shipment.description }} &middot; total {{ r.shipment.quantity }}</div>
+      <div class="mf-amt">
+        <div><div class="n">{{ r.currency_symbol }}{{ r.total_amount|floatformat:2 }}</div><div class="l">Total</div></div>
+        <div><div class="n">{{ r.currency_symbol }}{{ r.amount_paid|floatformat:2 }}</div><div class="l">Paid</div></div>
+        <div><div class="n">{{ r.currency_symbol }}{{ r.amount_owed|floatformat:2 }}</div><div class="l">Owed</div></div>
+      </div>
+      {% if r.pdf_file %}
+      <div class="mf-grid3" style="grid-template-columns: 1fr 1fr;">
+        <a class="mf-btn soft small" href="{{ r.pdf_path }}" target="_blank" rel="noopener">View</a>
+        <a class="mf-btn soft small" href="{{ r.pdf_path }}?download=1">Download</a>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="mf-card mf-empty">Every receipt is already in a manifest.</div>
+  {% endif %}
+</div>
+<iframe id="mfFrame" title="print" style="position:absolute; width:0; height:0; border:0; visibility:hidden;"></iframe>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var frame = document.getElementById('mfFrame');
+  document.querySelectorAll('[data-print]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var url = btn.getAttribute('data-print');
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) { window.open(url, '_blank'); return; }
+      frame.onload = function () {
+        try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+        catch (e) { window.open(url, '_blank'); }
+      };
+      frame.src = url;
+    });
+  });
+})();
+</script>
+{% endblock %}

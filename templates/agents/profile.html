@@ -1,0 +1,49 @@
+{% extends "agents/base_agent.html" %}
+{% block title %}My Profile - BSA Agent{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="page-header-admin">
+  <div><h1>My Profile</h1><p>Your account information</p></div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:800px;">
+
+  <div class="card">
+    <div class="card-header"><h3><i class="fas fa-id-card"></i> Account Info</h3></div>
+    <div class="card-body">
+      <div class="detail-grid">
+        <div class="detail-item"><label>Full Name</label><span>{{ worker.get_full_name|default:"—" }}</span></div>
+        <div class="detail-item"><label>Username</label><span>{{ worker.username }}</span></div>
+        <div class="detail-item"><label>Role</label><span><span class="badge badge-{{ worker.role }}">{{ worker.role|title }}</span></span></div>
+        <div class="detail-item"><label>Status</label>
+          <span>{% if worker.is_active %}<span class="badge" style="background:#dcfce7;color:#14532d;">Active</span>{% else %}<span class="badge" style="background:#fee2e2;color:#991b1b;">Inactive</span>{% endif %}</span>
+        </div>
+        <div class="detail-item"><label>Joined</label><span>{{ worker.date_joined|date:"d M Y" }}</span></div>
+        <div class="detail-item"><label>Last Login</label><span>{{ worker.last_login|date:"d M Y, H:i"|default:"—" }}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i class="fas fa-edit"></i> Update Contact Info</h3></div>
+    <div class="card-body">
+      <form method="POST">
+        {% csrf_token %}
+        <div class="form-group" style="margin-bottom:12px;">
+          <label style="font-size:0.82rem; font-weight:600; color:var(--navy);">Phone</label>
+          <input type="text" name="phone" value="{{ worker.phone }}" placeholder="+233..." style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:6px; font-size:0.85rem;">
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label style="font-size:0.82rem; font-weight:600; color:var(--navy);">Location</label>
+          <input type="text" name="location" value="{{ worker.location }}" placeholder="e.g. Accra, Ghana" style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:6px; font-size:0.85rem;">
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%; justify-content:center;">
+          <i class="fas fa-save"></i> Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

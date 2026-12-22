@@ -1,0 +1,160 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load contact_links %}
+{% block title %}Workers — BSA Admin{% endblock %}
+{% block page_title %}Workers{% endblock %}
+
+{% block content %}
+<style>
+  /* Base Desktop Table Typography & Architectural Scaffolding */
+  .wl-avatar { 
+    width: 34px; 
+    height: 34px; 
+    background: var(--navy-primary); 
+    border-radius: 50%; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    color: var(--gold); 
+    font-family: 'Times New Roman', Times, serif; 
+    font-weight: 800; 
+    font-size: 0.78rem; 
+    flex-shrink: 0; 
+  }
+  
+  .bsa-table {
+    width: 100% !important;
+    border-collapse: collapse;
+  }
+
+  .bsa-table thead th { 
+    position: sticky; 
+    top: 0; 
+    background: #fafbfc; 
+    font-size: 0.7rem; 
+    text-transform: uppercase; 
+    letter-spacing: 0.04em; 
+    color: var(--text-muted); 
+    font-weight: 700; 
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .bsa-table tbody tr { 
+    transition: background-color .12s ease; 
+  }
+  
+  .bsa-table tbody tr:hover { 
+    background: #fafbfc; 
+  }
+
+  .bsa-table tbody td {
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+  }
+
+  /* Responsive Context Rules Override Engine */
+  @media (max-width: 768px) {
+    .page-header-admin {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .page-header-admin div:last-child {
+      width: 100%;
+      flex-direction: column;
+      gap: 8px !important;
+    }
+
+    .page-header-admin .btn {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    .card-header {
+      padding: 16px !important;
+    }
+  }
+</style>
+
+<div class="page-header-admin" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+  <div>
+    <h1 style="font-family: 'Times New Roman', Times, serif; font-weight: 800; color: var(--navy-primary); margin-bottom: 4px;">Workers</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Manage agents and warehouse staff</p>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    
+    <a href="{% url 'admin_panel:worker_create' %}" class="btn btn-gold" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 0.88rem; font-weight: 600; text-decoration: none; border-radius: var(--radius-md); background: var(--gold); color: var(--navy-dark); border: none;"><i class="fas fa-user-plus"></i> Add Worker</a>
+  </div>
+</div>
+
+<div class="card" style="background: var(--card-surface); border-radius: var(--radius-lg); border: 1px solid var(--border-color); overflow: hidden; margin-bottom: 32px;">
+  <div class="card-header" style="padding: 20px 24px; border-bottom: 1px solid var(--border-color); background: #ffffff;">
+    <h3 style="font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 1.05rem; color: var(--navy-primary); margin: 0;"><i class="fas fa-users" style="color: var(--gold); margin-right: 6px;"></i> All Workers ({{ workers.count }})</h3>
+  </div>
+  
+  <!-- Horizontal Viewport Scroll Capture Engine -->
+  <div class="table-responsive" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+    <table class="bsa-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Phone</th>
+          <th>Location</th>
+          <th>Filed</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for worker in workers %}
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text-main);">
+              <div class="wl-avatar">{{ worker.first_name.0|upper }}{{ worker.last_name.0|upper }}</div>
+              <span>{{ worker.get_full_name|default:worker.username }}</span>
+            </div>
+          </td>
+          <td style="color: var(--text-muted);">{{ worker.username }}</td>
+          <td><span class="badge badge-{{ worker.role }}" style="padding: 4px 8px; font-size: 0.75rem; font-weight: 600; border-radius: 4px; background: rgba(10, 22, 40, 0.05); color: var(--navy-primary);">{{ worker.role|title }}</span></td>
+          <td style="color: var(--text-main);">{{ worker.phone|tel_link:"—" }}</td>
+          <td style="color: var(--text-main);">{{ worker.location|default:"—" }}</td>
+          <td style="color: var(--text-main); font-weight: 600;">{{ worker.created_shipments.count }}</td>
+          <td>
+            {% if worker.is_active %}
+              <span class="badge" style="padding: 4px 8px; font-size: 0.75rem; font-weight: 700; border-radius: 4px; background: #dcfce7; color: #14532d;">Active</span>
+            {% else %}
+              <span class="badge" style="padding: 4px 8px; font-size: 0.75rem; font-weight: 700; border-radius: 4px; background: #fee2e2; color: #991b1b;">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 6px;">
+              <a href="{% url 'admin_panel:worker_detail' worker.pk %}" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--radius-md); border: none; background: var(--navy-primary); color: #ffffff; text-decoration: none; font-size: 0.78rem; font-weight: 600; transition: all 0.2s;"><i class="fas fa-eye"></i> View</a>
+              <a href="{% url 'admin_panel:worker_edit' worker.pk %}" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--radius-md); border: none; background: var(--gold); color: var(--navy-dark); text-decoration: none; font-size: 0.78rem; font-weight: 600; transition: all 0.2s;"><i class="fas fa-edit"></i> Edit</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8">
+            <div class="empty-state" style="padding: 48px 20px; text-align: center;">
+              <i class="fas fa-users" style="font-size: 2.5rem; color: var(--border-color); margin-bottom: 16px; display: block;"></i>
+              <h3 style="margin: 0 0 6px; color: var(--navy-primary); font-family: 'Times New Roman', Times, serif; font-weight: 700;">No workers yet</h3>
+              <p style="margin: 0; color: var(--text-muted); font-size: 0.88rem;">Add your first agent or warehouse worker.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.pyc
+*.pdb
+
+# Django
+*.log
+db.sqlite3
+local_settings.py
+staticfiles/
+media/
+
+# Environment — NEVER commit real secrets
+.env
+.env.local
+.env.production
+.env.staging
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+
+# Gunicorn
+*.pid
+logs/*.log
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Distribution
+dist/
+build/
+*.egg-info/
+db.sqlite3*
+_backup*/
+*_dump.txt
+*.bak
+reset_*.py
+patch_*.py
+fix_*.py
+*.ps1
+audit.txt
+list_data.py
+delete_test.py
+*.sqlite3
+
+.env
+db.sqlite3*
+*.sql
+*.zip
+media/
+_backup*
+venv/
+.venv/
+__pycache__/
+*.pyc
+staticfiles/
+wipe_test_data.py
+list_data.py
+
+*bak*
+_old_scripts
+_button_audit*.txt
+_debug_receipt_generate.txt
+audit_frontend.py
+audit_report.txt
+scroll_check.py
+scroll_report.txt
+dump_*.txt
+overview.txt
+signup_old_backup.txt
+account_cleanup.py
+add_reset.py
+check_email.py
+check_reset.py
+finalize.py
+tighten.py
+verify_*.py

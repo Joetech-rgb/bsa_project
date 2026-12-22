@@ -1,0 +1,310 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load bsa_site %}
+{% load contact_links %}
+{% block title %}Generate Receipt — BSA Admin{% endblock %}
+{% block page_title %}Generate Receipt{% endblock %}
+
+{% block content %}
+<style>
+  .form-control-styled {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    color: var(--text-main, #1e293b);
+    background-color: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #cbd5e1);
+    border-radius: var(--radius-md, 6px);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+  }
+  .form-control-styled:focus {
+    outline: none;
+    border-color: var(--admin-navy, #0b1f4d);
+    box-shadow: 0 0 0 3px rgba(10, 22, 40, 0.1);
+  }
+  
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+    #receipt-printable-canvas, #receipt-printable-canvas * {
+      visibility: visible;
+    }
+    #receipt-printable-canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    .page-header-admin, .control-panel-engine {
+      display: none !important;
+    }
+  }
+</style>
+
+<!-- ADMINISTRATIVE BACKLINK HEADER LAYER -->
+<div class="page-header-admin" style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 32px;">
+  <div>
+    <h1 style="font-family: 'Times New Roman', Times, serif; font-weight: 800; font-size: 1.75rem; color: var(--admin-navy); margin: 0 0 4px 0; letter-spacing: -0.5px;">Generate Receipt</h1>
+    <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem; font-weight: 500;">Shipment reference: <span style="font-weight: 700; color: var(--admin-gold);">{{ shipment.tracking_number }}</span></p>
+  </div>
+  <a href="{% url 'admin_panel:shipment_detail' shipment.pk %}" style="border: 1.5px solid #0b1f4d; color: #0b1f4d; text-decoration: none; padding: 10px 18px; font-size: 0.88rem; font-weight: 700; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 8px; background: rgba(11,31,77,0.06);">
+    <i class="fas fa-arrow-left"></i> Back to Shipment
+  </a>
+</div>
+
+<!-- WORKSPACE INTERACTIVE MULTI-GRID SPLIT -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 28px; align-items: start;">
+
+  <!-- RECEIPT CANVAS COMPONENT -->
+  <div class="card" style="background: var(--card-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.01); overflow: hidden;">
+    <div class="card-header" style="padding: 20px 32px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+      <h3 style="margin: 0; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 1.05rem; color: var(--admin-navy); display: flex; align-items: center; gap: 10px;"><i class="fas fa-file-invoice" style="color: var(--text-muted);"></i> Receipt Preview</h3>
+      <button onclick="window.print()" style="border: 1.5px solid #0b1f4d; color: #0b1f4d; font-size: 0.8rem; font-weight: 700; padding: 6px 12px; border-radius: var(--radius-md); cursor: pointer; background: rgba(11,31,77,0.06);">
+        <i class="fas fa-print"></i> Print
+      </button>
+    </div>
+    <div class="card-body" style="padding: 32px;">
+      <div id="receipt-printable-canvas" style="border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 36px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.01);">
+
+        <!-- BRANDING / METADATA ALIGNMENT HEADER -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 2px solid var(--admin-navy);">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <img src="/media/bsa_logo.png" alt="BSA Logo" style="height:52px; width:auto; object-fit:contain;" onerror="this.style.display='none'">
+            <div>
+              <div style="font-family: 'Times New Roman', Times, serif; font-weight: 900; font-size: 1.6rem; color: var(--admin-navy); line-height: 1;">BSA</div>
+              <div style="font-size: 0.75rem; color: var(--admin-gold); font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; margin-top: 2px;">Door to Door Limited</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; font-weight: 500;">99 Dorrington Close, Luton, LU3 1XP</div>
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-family: 'Times New Roman', Times, serif; font-weight: 800; font-size: 1.1rem; color: var(--admin-navy); letter-spacing: 0.5px;">RECEIPT</div>
+            <div style="font-size: 0.85rem; color: var(--admin-gold); font-weight: 700; font-family: 'Times New Roman', Times, serif; margin-top: 2px;">{% if existing_receipt %}No. {{ existing_receipt.receipt_number }}{% else %}{{ shipment.tracking_number }}{% endif %}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; font-weight: 500;">{{ today|date:"d M Y" }}</div>
+          </div>
+        </div>
+
+        <!-- SHIPPING ENTITIES MATRIX -->
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-bottom: 32px;">
+          <div>
+            <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 6px; font-weight: 700;">Sender</div>
+            <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main); margin-bottom: 2px;">{{ shipment.sender_name }}</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500;">{{ shipment.sender_phone|tel_link:"" }}</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500;">{{ shipment.sender_address|default:"" }}</div>
+          </div>
+          <div>
+            <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 6px; font-weight: 700;">Recipient</div>
+            <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main); margin-bottom: 2px;">{{ shipment.recipient_name }}</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500; line-height: 1.4;">{{ shipment.recipient_address|default:"" }}{% if shipment.recipient_city %}, {{ shipment.recipient_city }}{% endif %}</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500;">{{ shipment.recipient_phone|tel_link:"" }}</div>
+          </div>
+        </div>
+
+        <!-- SPECIFICATION SYSTEM LOG -->
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 32px;">
+          <thead>
+            <tr style="background: var(--admin-navy); color: #ffffff;">
+              <th style="padding: 10px 14px; text-align: left; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.5px; text-transform: uppercase;">Description</th>
+              <th style="padding: 10px 14px; text-align: left; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.5px; text-transform: uppercase;">Quantity</th>
+              <th style="padding: 10px 14px; text-align: right; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.5px; text-transform: uppercase;">Weight</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in shipment.items.all %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 14px; color: var(--text-main); font-weight: 500;">{{ it.description }}</td>
+              <td style="padding: 14px; color: var(--text-main); font-weight: 500;">{{ it.quantity }}</td>
+              <td style="padding: 14px; text-align: right; color: var(--text-main); font-weight: 600;">{% if forloop.first %}{% if shipment.weight_kg %}{{ shipment.weight_kg }} kg{% else %}&mdash;{% endif %}{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 14px; color: var(--text-main); font-weight: 500;">{{ shipment.description|default:"Personal Effects / Goods" }}</td>
+              <td style="padding: 14px; color: var(--text-main); font-weight: 500;">{{ shipment.quantity }}</td>
+              <td style="padding: 14px; text-align: right; color: var(--text-main); font-weight: 600;">{% if shipment.weight_kg %}{{ shipment.weight_kg }} kg{% else %}&mdash;{% endif %}</td>
+            </tr>
+            {% endfor %}
+            <tr style="background:#0b1f4d;" class="bsa-total-row">
+              <td style="padding: 14px; font-weight: 700; color:#ffffff; letter-spacing:.5px; text-transform:uppercase;">Total items</td>
+              <td style="padding: 14px; font-weight: 800; font-size:1.2rem; color:#ffffff;">{{ shipment.quantity }}</td>
+              <td></td>
+            </tr>
+            {% if shipment.remarks %}
+            <tr>
+              <td colspan="3" style="padding: 12px 14px; color: var(--text-main); font-size: 0.85rem;"><strong>Remarks:</strong> {{ shipment.remarks|linebreaksbr }}</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+
+        <!-- AMOUNTS (LIVE DYNAMIC PREVIEW) -->
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 8px;">
+          <tr style="background: rgba(10,22,40,0.03);">
+            <th style="padding: 10px 14px; text-align:center; font-family: 'Times New Roman', Times, serif; font-weight:700; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">Amount Paid</th>
+            <th style="padding: 10px 14px; text-align:center; font-family: 'Times New Roman', Times, serif; font-weight:700; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">Amount Owed</th>
+            <th style="padding: 10px 14px; text-align:center; font-family: 'Times New Roman', Times, serif; font-weight:700; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">Total</th>
+          </tr>
+          <tr>
+            <td style="padding: 12px 14px; text-align:center; font-weight:700; color:var(--text-main);">
+              <span class="preview-currency">£</span><span id="preview-paid">{% if existing_receipt %}{{ existing_receipt.amount_paid }}{% else %}0.00{% endif %}</span>
+            </td>
+            <td style="padding: 12px 14px; text-align:center; font-weight:700;" id="preview-owed-wrapper">
+              <span class="preview-currency">£</span><span id="preview-owed">{% if existing_receipt %}{{ existing_receipt.amount_owed }}{% else %}0.00{% endif %}</span>
+            </td>
+            <td style="padding: 12px 14px; text-align:center; font-weight:700; color:var(--text-main);">
+              <span class="preview-currency">£</span><span id="preview-total">{% if existing_receipt %}{{ existing_receipt.total_amount }}{% else %}0.00{% endif %}</span>
+            </td>
+          </tr>
+        </table>
+
+        <!-- SIGNATURE VALIDATION BLOCKS -->
+        <div style="text-align: right; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+          <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Authorized Signature</div>
+          <div style="margin-top: 8px; height: 48px; display: flex; align-items: center; justify-content: flex-end;">
+            <img src="/static/img/signature.png" alt="BSA Validation Stamp" style="height: 48px; opacity: 0.85; object-fit: contain;" onerror="this.style.display='none'">
+          </div>
+          <div style="font-size: 0.78rem; color: var(--admin-navy); font-weight: 700; font-family: 'Times New Roman', Times, serif; margin-top: 4px;">BSA Door to Door Limited</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROL / EXPORT PANEL ENGINE -->
+  <div class="control-panel-engine" style="display: flex; flex-direction: column; gap: 24px;">
+
+    <!-- GENERATE CONTAINER CARD -->
+    <div class="card" style="background: var(--card-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.01); overflow: hidden;">
+      <div class="card-header" style="padding: 18px 24px; border-bottom: 1px solid var(--border-color);">
+        <h3 style="margin: 0; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 1rem; color: var(--admin-navy); display: flex; align-items: center; gap: 10px;"><i class="fas fa-cog" style="color: var(--text-muted);"></i> Receipt Details</h3>
+      </div>
+      <div class="card-body" style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <form method="POST" action="{% url 'admin_panel:receipt_generate' shipment.pk %}" id="receipt-form">
+          {% csrf_token %}
+
+          <div style="display:flex; flex-direction:column; gap:14px; margin-bottom:16px;">
+
+            <div>
+              <label style="display:block; font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Currency</label>
+              <div class="input-wrapper">{{ form.currency }}</div>
+              {% if form.currency.errors %}<div style="color:#dc2626; font-size:0.78rem; margin-top:4px;">{{ form.currency.errors|join:", " }}</div>{% endif %}
+            </div>
+
+            <div>
+              <label style="display:block; font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Total Amount</label>
+              <div class="input-wrapper">{{ form.total_amount }}</div>
+              {% if form.total_amount.errors %}<div style="color:#dc2626; font-size:0.78rem; margin-top:4px;">{{ form.total_amount.errors|join:", " }}</div>{% endif %}
+            </div>
+
+            <div>
+              <label style="display:block; font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Amount Paid</label>
+              <div class="input-wrapper">{{ form.amount_paid }}</div>
+              {% if form.amount_paid.errors %}<div style="color:#dc2626; font-size:0.78rem; margin-top:4px;">{{ form.amount_paid.errors|join:", " }}</div>{% endif %}
+            </div>
+
+            <div>
+              <label style="display:block; font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">Notes (optional)</label>
+              <div class="input-wrapper">{{ form.notes }}</div>
+            </div>
+
+          </div>
+
+          <button type="submit" class="btn btn-gold btn-lg" style="width: 100%; justify-content: center; background: var(--admin-gold); color: #0b1f4d; border: none; font-weight: 700; padding: 12px 20px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; gap: 8px; transition: var(--transition-smooth);">
+            <i class="fas fa-file-pdf"></i> Generate Receipt
+          </button>
+        </form>
+        <p style="font-size: 0.78rem; color: var(--text-muted); text-align: center; margin: 0; font-weight: 500; line-height: 1.4;">
+          This execution compiles the active database structure to create an immutable binary PDF stream.
+        </p>
+      </div>
+    </div>
+
+    <!-- SHARE/DISTRIBUTION MANAGER (RENDER DEPENDENT) -->
+    {% if existing_receipt %}
+    <div class="card" style="background: var(--card-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.01); overflow: hidden;">
+      <div class="card-header" style="padding: 18px 24px; border-bottom: 1px solid var(--border-color);">
+        <h3 style="margin: 0; font-family: 'Times New Roman', Times, serif; font-weight: 700; font-size: 1rem; color: var(--admin-navy); display: flex; align-items: center; gap: 10px;"><i class="fas fa-share-alt" style="color: var(--text-muted);"></i> Share Receipt</h3>
+      </div>
+      <div class="card-body" style="padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+        <div style="font-size: 0.85rem; color: var(--text-main); font-weight: 600; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 4px;">
+          <span>Registry Status:</span>
+          <span class="badge badge-{{ existing_receipt.status }}" style="font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 12px;">{{ existing_receipt.get_status_display }}</span>
+        </div>
+
+        {% if existing_receipt.pdf_file %}
+        <a href="{{ existing_receipt.pdf_path }}" target="_blank" class="btn btn-gold" style="border: none; color: #0b1f4d; text-decoration: none; padding: 10px; font-size: 0.85rem; font-weight: 700; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition-smooth); background: var(--admin-gold); box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);">
+          <i class="fas fa-download"></i> Download PDF
+        </a>
+
+        <button type="button" style="border: none; color: #ffffff; text-decoration: none; padding: 10px; font-size: 0.85rem; font-weight: 700; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition-smooth); background: #25d366; box-shadow: 0 2px 8px rgba(37, 211, 102, 0.25);"
+           data-share-pdf="{{ existing_receipt.pdf_path }}"
+           data-share-name="receipt_{{ existing_receipt.receipt_number }}.pdf"
+           data-share-text="BSA Shipping &amp; Air Freight Services - Receipt No. {{ existing_receipt.receipt_number }} for shipment {{ shipment.tracking_number }}">
+          <i class="fab fa-whatsapp"></i> Send PDF via WhatsApp
+        </button>
+
+        
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+{% load static %}
+<script src="{% static 'js/share_receipt.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Apply standard CSS classes to rendered Django form fields
+  const formInputs = document.querySelectorAll('#receipt-form input, #receipt-form select, #receipt-form textarea');
+  formInputs.forEach(input => {
+    input.classList.add('form-control-styled');
+  });
+
+  const totalInput = document.querySelector('[name$="total_amount"]');
+  const paidInput = document.querySelector('[name$="amount_paid"]');
+  const currencyInput = document.querySelector('[name$="currency"]');
+
+  const previewTotal = document.getElementById('preview-total');
+  const previewPaid = document.getElementById('preview-paid');
+  const previewOwed = document.getElementById('preview-owed');
+  const previewOwedWrapper = document.getElementById('preview-owed-wrapper');
+  const currencyElements = document.querySelectorAll('.preview-currency');
+
+  const currencyMap = {
+    'GBP': '£',
+    'USD': '$',
+    'EUR': '€',
+    'GHS': 'GH₵'
+  };
+
+  function updateReceiptPreview() {
+    const total = parseFloat(totalInput ? totalInput.value : 0) || 0;
+    const paid = parseFloat(paidInput ? paidInput.value : 0) || 0;
+    const owed = Math.max(0, total - paid);
+
+    if (previewTotal) previewTotal.textContent = total.toFixed(2);
+    if (previewPaid) previewPaid.textContent = paid.toFixed(2);
+    if (previewOwed) previewOwed.textContent = owed.toFixed(2);
+
+    if (previewOwedWrapper) {
+      previewOwedWrapper.style.color = owed > 0 ? '#991b1b' : '#14532d';
+    }
+
+    if (currencyInput) {
+      const selectedSymbol = currencyMap[currencyInput.value] || currencyInput.value || '£';
+      currencyElements.forEach(el => el.textContent = selectedSymbol);
+    }
+  }
+
+  if (totalInput) totalInput.addEventListener('input', updateReceiptPreview);
+  if (paidInput) paidInput.addEventListener('input', updateReceiptPreview);
+  if (currencyInput) currencyInput.addEventListener('change', updateReceiptPreview);
+
+  updateReceiptPreview();
+});
+</script>
+{% endblock %}
