@@ -5,6 +5,7 @@
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
     });
   }
+  return; // install banner turned off
   var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
   if (standalone) return;
   var KEY = 'bsaInstallDismissed';
