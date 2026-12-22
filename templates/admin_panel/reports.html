@@ -75,23 +75,11 @@
 <div class="rp-wrap">
 
   <form method="get" class="rp-card">
-    <div class="rp-presets">
-      <a href="?preset=today" class="{% if preset == 'today' %}active{% endif %}">Today</a>
-      <a href="?preset=yesterday" class="{% if preset == 'yesterday' %}active{% endif %}">Yesterday</a>
-      <a href="?preset=week" class="{% if preset == 'week' %}active{% endif %}">This week</a>
-      <a href="?preset=month" class="{% if preset == 'month' %}active{% endif %}">This month</a>
-      <a href="?preset=last_month" class="{% if preset == 'last_month' %}active{% endif %}">Last month</a>
-      <a href="?preset=year" class="{% if preset == 'year' %}active{% endif %}">This year</a>
-      <a href="?preset=all" class="{% if preset == 'all' %}active{% endif %}">All time</a>
-    </div>
+    <select aria-label="Period" onchange="if(this.value) location.href='?preset='+this.value" style="width:100%; padding:12px; font-size:16px; border-radius:10px; margin-bottom:12px;"><option value="">Choose period</option><option value="today" {% if preset == 'today' %}selected{% endif %}>Today</option><option value="yesterday" {% if preset == 'yesterday' %}selected{% endif %}>Yesterday</option><option value="week" {% if preset == 'week' %}selected{% endif %}>This week</option><option value="month" {% if preset == 'month' %}selected{% endif %}>This month</option><option value="last_month" {% if preset == 'last_month' %}selected{% endif %}>Last month</option><option value="year" {% if preset == 'year' %}selected{% endif %}>This year</option><option value="all" {% if preset == 'all' %}selected{% endif %}>All time</option></select>
     <div class="rp-fields">
       <div><label for="rpFrom">From</label><input type="date" id="rpFrom" name="from" value="{{ d_from|date:'Y-m-d' }}"></div>
       <div><label for="rpTo">To</label><input type="date" id="rpTo" name="to" value="{{ d_to|date:'Y-m-d' }}"></div>
-      <div><label for="rpGroup">Group by</label>
-        <select id="rpGroup" name="group">
-          <option value="day" {% if group == 'day' %}selected{% endif %}>Day</option>
-          <option value="month" {% if group == 'month' %}selected{% endif %}>Month</option>
-        </select></div>
+      
       <div><label for="rpStatus">Status</label>
         <select id="rpStatus" name="status">
           <option value="">All statuses</option>
@@ -108,6 +96,7 @@
     <p class="rp-note">{{ d_from|date:"d M Y" }} to {{ d_to|date:"d M Y" }}. Shipments are counted by the day they were received; receipts by the day they were generated.</p>
   </form>
 
+  <style>.rp-stat:nth-child(odd){background:#0b1f4d !important;color:#fff !important}.rp-stat:nth-child(even){background:#d99a1b !important;color:#0b1f4d !important}.rp-stat .n,.rp-stat .l{color:inherit !important}</style>
   <h3 class="rp-h">Summary</h3>
   <div class="rp-grid">
     <div class="rp-stat"><div class="n">{{ summary.shipments }}</div><div class="l">Shipments received</div></div>
@@ -136,58 +125,6 @@
   <div class="rp-card rp-empty">No manifest was created in this period.</div>
   {% endif %}
   {% if unmanifested %}<p class="rp-note"><b>{{ unmanifested }}</b> receipt{{ unmanifested|pluralize }} not in a manifest yet. <a href="{% url 'admin_panel:receipt_manifest' %}">Go to manifests</a></p>{% endif %}
-
-  <h3 class="rp-h">By {{ group }}</h3>
-  {% if periods %}
-  <div class="rp-card rp-only-desktop">
-    <div class="rp-scroll">
-      <table class="rp-table">
-        <thead>
-          <tr>
-            <th>{% if group == 'month' %}Month{% else %}Day{% endif %}</th>
-            <th class="num">Shipments</th><th class="num">Items</th><th class="num">Receipts</th>
-            {% for c in cur_codes %}<th class="num">{{ c }} billed</th><th class="num">{{ c }} paid</th>{% endfor %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for row in periods %}
-          <tr>
-            <td>{{ row.label }}</td>
-            <td class="num">{{ row.shipments }}</td><td class="num">{{ row.qty }}</td><td class="num">{{ row.receipts }}</td>
-            {% for m in row.money %}<td class="num">{{ m.sym }}{{ m.total|floatformat:2 }}</td><td class="num">{{ m.sym }}{{ m.paid|floatformat:2 }}</td>{% endfor %}
-          </tr>
-          {% endfor %}
-          <tr class="total">
-            <td>Total</td>
-            <td class="num">{{ summary.shipments }}</td><td class="num">{{ summary.qty }}</td><td class="num">{{ summary.receipts }}</td>
-            {% for m in money %}<td class="num">{{ m.sym }}{{ m.total|floatformat:2 }}</td><td class="num">{{ m.sym }}{{ m.paid|floatformat:2 }}</td>{% endfor %}
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="rp-list rp-only-mobile">
-    {% for row in periods %}
-    <div class="rp-card">
-      <div class="rp-top"><strong>{{ row.label }}</strong></div>
-      <div class="rp-per-stats"><span><b>{{ row.shipments }}</b> shipments</span><span><b>{{ row.qty }}</b> items</span><span><b>{{ row.receipts }}</b> receipts</span></div>
-      {% for m in row.money %}{% if m.total or m.paid %}
-      <div class="rp-foot"><span>{{ m.code }} billed <b>{{ m.sym }}{{ m.total|floatformat:2 }}</b></span><span>paid <b>{{ m.sym }}{{ m.paid|floatformat:2 }}</b></span></div>
-      {% endif %}{% endfor %}
-    </div>
-    {% endfor %}
-    <div class="rp-card total">
-      <div class="rp-top"><strong>Total</strong></div>
-      <div class="rp-per-stats"><span><b>{{ summary.shipments }}</b> shipments</span><span><b>{{ summary.qty }}</b> items</span><span><b>{{ summary.receipts }}</b> receipts</span></div>
-      {% for m in money %}
-      <div class="rp-foot"><span>{{ m.code }} billed <b>{{ m.sym }}{{ m.total|floatformat:2 }}</b></span><span>paid <b>{{ m.sym }}{{ m.paid|floatformat:2 }}</b></span></div>
-      {% endfor %}
-    </div>
-  </div>
-  {% else %}
-  <div class="rp-card rp-empty">Nothing was received or generated in this period.</div>
-  {% endif %}
 
   <h3 class="rp-h">Shipments in this period</h3>
   {% if detail %}

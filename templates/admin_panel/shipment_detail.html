@@ -491,6 +491,13 @@ function sendChatLink() {
         <h3><i class="fas fa-box"></i> Shipment Information</h3>
         <span class="badge badge-{{ shipment.status }}">{{ shipment.get_status_display }}</span>
       </div>
+        <form method="post" action="{% url 'admin_panel:shipment_set_status' shipment.pk %}" style="padding:14px 16px; background:#fff8e8;">
+          {% csrf_token %}
+          <label style="display:block; font-weight:700; color:#0b1f4d; margin-bottom:6px;">Change status</label>
+          <select name="status" onchange="this.form.submit()" style="width:100%; padding:12px; border:2px solid #d99a1b; border-radius:10px; font-size:16px;">
+            {% for value, label in statuses %}<option value="{{ value }}" {% if shipment.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </form>
       <div class="ui-card-body">
         <div class="detail-grid">
           <div class="detail-item">

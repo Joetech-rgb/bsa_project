@@ -153,6 +153,7 @@ def shipment_detail(request, pk):
         'shipment': shipment,
         'updates':  updates,
         'receipts': receipts,
+        'statuses': Shipment.Status.choices,
     })
 
 
@@ -793,3 +794,15 @@ def whatsapp_status(request, pk):
     setattr(shipment, field, value == 'yes')
     shipment.save(update_fields=[field])
     return JsonResponse({'ok': True, 'who': who, 'value': value})
+
+
+@admin_required
+def shipment_set_status(request, pk):
+    shipment = get_object_or_404(Shipment, pk=pk)
+    new_status = request.POST.get('status')
+    if request.method == 'POST' and new_status in dict(Shipment.Status.choices) and new_status != shipment.status:
+        shipment.status = new_status
+        shipment.save(update_fields=['status', 'updated_at'])
+        ShipmentStatusUpdate.objects.create(shipment=shipment, status=new_status, updated_by=request.user)
+        messages.success(request, f'Status updated to {shipment.get_status_display()}.')
+    return redirect('admin_panel:shipment_detail', pk=pk)

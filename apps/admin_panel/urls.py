@@ -27,6 +27,7 @@ urlpatterns = [
     path('receipts/manifest/pdf/', views.receipt_manifest_pdf, name='receipt_manifest_pdf'),
     path('receipts/manifest/create/', views.receipt_manifest_create, name='receipt_manifest_create'),
     path('receipts/manifest/<int:pk>/pdf/', views.receipt_manifest_file, name='receipt_manifest_file'),
+    path('shipments/<int:pk>/set-status/', views.shipment_set_status, name='shipment_set_status'),
     path('shipments/<int:pk>/whatsapp-status/', views.whatsapp_status, name='whatsapp_status'),
     path('receipts/download-zip/', views.receipt_bulk_download, name='receipt_zip_download'),
     path('receipts/generate/<int:pk>/', views.receipt_generate, name='receipt_generate'),
