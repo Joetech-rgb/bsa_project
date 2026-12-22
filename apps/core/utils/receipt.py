@@ -213,13 +213,8 @@ def _items_table(shipment, styles):
     while len(data) - 1 < 4:
         data.append([p(''), p('', cell_c), p('')])
 
-    # Remarks: one line per row so every row keeps its grid lines.
     remarks_text = (getattr(shipment, 'remarks', '') or '').strip()
-    for i, line in enumerate([ln.strip() for ln in remarks_text.splitlines() if ln.strip()]):
-        if i + 1 < len(data):
-            data[i + 1][2] = p(line)
-        else:
-            data.append([p(''), p('', cell_c), p(line)])
+    data[1][2] = Paragraph('<br/>'.join(escape(ln) for ln in remarks_text.splitlines()) or '&nbsp;', cell)
 
     # Total of all items
     total_qty = sum(it.quantity for it in items) if items else (shipment.quantity or 0)
@@ -234,6 +229,8 @@ def _items_table(shipment, styles):
         ('BACKGROUND', (0, 0), (-1, 0), NAVY),
         ('BACKGROUND', (0, -1), (-1, -1), NAVY),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('SPAN', (2, 1), (2, -2)),
+        ('VALIGN', (2, 1), (2, -2), 'TOP'),
         ('TOPPADDING', (0, 0), (-1, -1), 4),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
     ]))

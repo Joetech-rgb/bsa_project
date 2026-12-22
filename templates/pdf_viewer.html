@@ -44,5 +44,26 @@ document.getElementById('back').onclick = function () { if (history.length > 1) 
   } catch (e) { box.innerHTML = '<p>Could not open this document. Tap Back and try again.</p>'; }
 })();
 </script>
+<footer id="acts" style="position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));"></footer>
+<div style="height:80px"></div>
+<script>
+(async function () {
+  var m = (new URLSearchParams(location.search).get('f') || '').match(/^\/receipts\/(\d+)\/pdf\/$/);
+  if (!m) return;
+  var res = await fetch('/receipts/' + m[1] + '/info/', {credentials: 'same-origin'});
+  if (!res.ok) return;
+  var d = await res.json(), box = document.getElementById('acts');
+  function pill(label, href, colour) {
+    var a = document.createElement('a');
+    a.textContent = label; a.href = href;
+    a.style.cssText = 'padding:12px 24px;border-radius:999px;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);background:' + colour;
+    box.appendChild(a);
+  }
+  var n = d.phone.replace(/[^0-9]/g, '');
+  if (n.length === 10 && n.charAt(0) === '0') n = '233' + n.slice(1);
+  pill('Share', 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hello, here is your BSA receipt ' + d.number + ': ' + d.share), '#1faf54');
+  if (d.edit) pill('Edit', d.edit, '#0b1f4d');
+})();
+</script>
 </body>
 </html>

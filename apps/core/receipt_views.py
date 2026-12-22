@@ -189,6 +189,8 @@ def manifest_tick(request, pk):
                 s.status = new
                 s.save(update_fields=['status', 'updated_at'])
                 ShipmentStatusUpdate.objects.create(shipment=s, status=new, note=note, updated_by=request.user)
+                from apps.core.utils.refresh import refresh_documents
+                refresh_documents(s)
     return redirect(reverse('manifest_detail', args=[m.pk]) + '#s' + sid)
 
 
@@ -206,3 +208,20 @@ def manifest_staff_pdf(request, pk):
     except OSError:
         raise Http404
     return FileResponse(handle, content_type='application/pdf', filename='BSA_Manifest_%04d.pdf' % m.pk)
+
+
+@never_cache
+@login_required(login_url=reverse_lazy('accounts:login'))
+def receipt_info(request, pk):
+    from django.http import JsonResponse
+    from django.urls import reverse
+    receipt = get_object_or_404(Receipt.objects.select_related('shipment'), pk=pk)
+    if not user_can_view_receipt(request.user, receipt):
+        raise PermissionDenied
+    can_edit = request.user.is_admin_user or request.user.is_warehouse_user
+    return JsonResponse({
+        'number': receipt.receipt_number,
+        'phone': str(receipt.shipment.recipient_phone or ''),
+        'share': request.build_absolute_uri(reverse('receipt_shared', args=[make_share_token(receipt)])),
+        'edit': reverse('admin_panel:shipment_edit', args=[receipt.shipment_id]) if can_edit else '',
+    })

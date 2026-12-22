@@ -135,10 +135,24 @@ def shipment_edit(request, pk):
                     updated_by=request.user,
                     note=f'Status updated by admin from {old_status} to {updated.status}.',
                 )
+            latest = updated.receipts.order_by('-created_at').first()
+            if latest:
+                for field in ('total_amount', 'amount_paid'):
+                    if request.POST.get(field) and form.cleaned_data.get(field) is not None:
+                        setattr(latest, field, form.cleaned_data[field])
+                if 'declared_value_currency' in form.changed_data:
+                    latest.currency = updated.declared_value_currency
+                latest.save()
+            from apps.core.utils.refresh import refresh_documents
+            refresh_documents(updated)
             messages.success(request, 'Shipment updated.')
+            if latest:
+                return redirect('/view/?f=/receipts/%d/pdf/' % latest.pk)
             return redirect('admin_panel:shipment_detail', pk=shipment.pk)
     else:
-        form = ShipmentForm(instance=shipment)
+        latest = shipment.receipts.order_by('-created_at').first()
+        money = {'total_amount': latest.total_amount, 'amount_paid': latest.amount_paid} if latest else None
+        form = ShipmentForm(instance=shipment, initial=money)
 
     return render(request, 'admin_panel/shipment_create.html', {
         'form': form, 'shipment': shipment, 'items': shipment.items.all(),
@@ -375,6 +389,8 @@ def receipt_generate(request, pk):
     """
     shipment         = get_object_or_404(Shipment, pk=pk)
     existing_receipt = shipment.receipts.order_by('-created_at').first()
+    if existing_receipt and request.method == 'GET':
+        return redirect('admin_panel:shipment_edit', pk=shipment.pk)
 
     if request.method == 'POST':
         from apps.core.utils.receipt import generate_receipt_pdf
@@ -805,6 +821,8 @@ def shipment_set_status(request, pk):
         shipment.status = new_status
         shipment.save(update_fields=['status', 'updated_at'])
         ShipmentStatusUpdate.objects.create(shipment=shipment, status=new_status, updated_by=request.user)
+        from apps.core.utils.refresh import refresh_documents
+        refresh_documents(shipment)
         messages.success(request, f'Status updated to {shipment.get_status_display()}.')
     return redirect('admin_panel:shipment_detail', pk=pk)
 

@@ -41,3 +41,38 @@ document.addEventListener('click', function (e) {
   location.href = '/view/?f=' + encodeURIComponent(u.pathname);
 }, true);
 </script>
+<style>
+@media (max-width: 700px) {
+  table.stack { display: block; width: 100% !important; min-width: 0 !important; }
+  table.stack thead { display: none; }
+  table.stack tbody { display: block; }
+  table.stack tr { display: block; padding: 12px 0; border-bottom: 1px solid #e2e8f0; }
+  table.stack td { display: flex; justify-content: space-between; gap: 12px; max-width: none !important; border: none !important; padding: 4px 14px !important; text-align: right !important; white-space: normal !important; }
+  table.stack td::before { content: attr(data-label); color: #64748b; font-weight: 600; text-align: left; }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('table:not(.rp-table)').forEach(function (t) {
+    var heads = t.querySelectorAll('thead th');
+    if (!heads.length) return;
+    t.classList.add('stack');
+    t.querySelectorAll('tbody tr').forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, i) { if (!td.colSpan || td.colSpan === 1) td.setAttribute('data-label', heads[i] ? heads[i].textContent.trim() : ''); });
+    });
+  });
+  if (!/^\/(admin-panel|agent)\/$/.test(location.pathname)) {
+    var back = document.createElement('button');
+    back.type = 'button'; back.textContent = '\u2039 Back';
+    back.style.cssText = 'position:fixed;left:12px;bottom:84px;z-index:900;padding:9px 18px;border:none;border-radius:999px;background:#0b1f4d;color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25);';
+    back.onclick = function () { if (history.length > 1) history.back(); else location.href = '/'; };
+    document.body.appendChild(back);
+  }
+});
+document.addEventListener('click', function (e) {
+  var row = e.target.closest ? e.target.closest('tr[data-receipt-id]') : null;
+  if (!row || e.target.closest('a,button,input,select')) return;
+  e.stopPropagation(); e.preventDefault();
+  location.href = '/view/?f=' + encodeURIComponent('/receipts/' + row.getAttribute('data-receipt-id') + '/pdf/');
+}, true);
+</script>
