@@ -58,7 +58,7 @@
 
   <div class="mf-card">
     <h2 class="mf-title">Create a manifest</h2>
-    <p class="mf-sub">A manifest is a saved batch of receipts. Each new manifest only takes receipts that are not in an earlier one, so nothing is missed or repeated.</p>
+    
     <div style="margin-top:12px;">
       <span class="mf-big">{{ pending_total }}</span>
       <span class="mf-sub">new receipt{{ pending_total|pluralize }} waiting{% if manifests %} since Manifest {{ manifests.0.pk }} ({{ manifests.0.created_at|date:"d M Y, H:i" }}){% endif %}</span>
@@ -68,29 +68,10 @@
       <input type="hidden" name="mode" value="new">
       <button type="submit" class="mf-btn primary" {% if not pending_total %}disabled{% endif %}>Create new manifest{% if pending_total %} ({{ pending_total }} receipts){% endif %}</button>
     </form>
-    <details class="mf-more" style="margin-top:12px;">
-      <summary>Or pick a date range instead</summary>
-      <form method="post" action="{% url 'admin_panel:receipt_manifest_create' %}">
-        {% csrf_token %}
-        <input type="hidden" name="mode" value="period">
-        <div class="mf-fields">
-          <div><label for="mfFrom">From</label><input id="mfFrom" type="date" name="from"></div>
-          <div><label for="mfTo">To</label><input id="mfTo" type="date" name="to" value="{{ today|date:'Y-m-d' }}"></div>
-        </div>
-        <button type="submit" class="mf-btn soft">Create manifest for this period</button>
-      </form>
-    </details>
+    
   </div>
 
-  {% if money %}
-  <div class="mf-money">
-    {% for m in money %}
-    <div class="mf-stat"><div class="n">{{ m.sym }}{{ m.billed|floatformat:2 }}</div><div class="l">{{ m.code }} billed (new)</div></div>
-    <div class="mf-stat"><div class="n">{{ m.sym }}{{ m.paid|floatformat:2 }}</div><div class="l">{{ m.code }} paid</div></div>
-    <div class="mf-stat"><div class="n">{{ m.sym }}{{ m.owed|floatformat:2 }}</div><div class="l">{{ m.code }} still owed</div></div>
-    {% endfor %}
-  </div>
-  {% endif %}
+  
 
   <h3 class="mf-h">Saved manifests</h3>
   {% if manifests %}
@@ -112,36 +93,7 @@
   <div class="mf-card mf-empty">No manifest yet. Tap "Create new manifest" to make Manifest 1.</div>
   {% endif %}
 
-  <h3 class="mf-h">New receipts (go into the next manifest)</h3>
-  {% if pending %}
-  <div class="mf-list">
-    {% for r in pending %}
-    <div class="mf-card">
-      <div class="mf-top">
-        <span class="mf-no">No. {{ r.receipt_number }}</span>
-        <span class="mf-pill" style="background: {{ r.status_color }}18; color: {{ r.status_color }};">{{ r.get_status_display }}</span>
-      </div>
-      <div class="mf-line"><strong>{{ r.shipment.tracking_number }}</strong> &middot; {{ r.created_at|date:"d M Y" }}</div>
-      <div class="mf-line">{{ r.shipment.sender_name }} &rarr; {{ r.shipment.recipient_name }}</div>
-      <div class="mf-line">{{ r.shipment.description }} &middot; total {{ r.shipment.quantity }}</div>
-      <div class="mf-amt">
-        <div><div class="n">{{ r.currency_symbol }}{{ r.total_amount|floatformat:2 }}</div><div class="l">Total</div></div>
-        <div><div class="n">{{ r.currency_symbol }}{{ r.amount_paid|floatformat:2 }}</div><div class="l">Paid</div></div>
-        <div><div class="n">{{ r.currency_symbol }}{{ r.amount_owed|floatformat:2 }}</div><div class="l">Owed</div></div>
-      </div>
-      {% if r.pdf_file %}
-      <div class="mf-grid3" style="grid-template-columns: 1fr 1fr;">
-        <a class="mf-btn soft small" href="{{ r.pdf_path }}" target="_blank" rel="noopener">View</a>
-        <a class="mf-btn soft small" href="{{ r.pdf_path }}?download=1">Download</a>
-      </div>
-      {% endif %}
-    </div>
-    {% endfor %}
   </div>
-  {% else %}
-  <div class="mf-card mf-empty">Every receipt is already in a manifest.</div>
-  {% endif %}
-</div>
 <iframe id="mfFrame" title="print" style="position:absolute; width:0; height:0; border:0; visibility:hidden;"></iframe>
 {% endblock %}
 
