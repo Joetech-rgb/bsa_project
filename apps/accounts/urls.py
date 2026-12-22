@@ -8,7 +8,7 @@ urlpatterns = [
     path('login/',  views.LoginView.as_view(), name='login'),
     path('logout/', views.logout_view,          name='logout'),
 
-    path('signup/', views.SignupView.as_view(), name='signup'),
+    path('signup/', RedirectView.as_view(pattern_name='accounts:login'), name='signup'),
     path('signup/pending/', RedirectView.as_view(pattern_name='accounts:login'), name='signup_pending'),
 
     path('password-reset/',
