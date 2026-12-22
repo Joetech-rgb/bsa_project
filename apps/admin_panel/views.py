@@ -164,6 +164,11 @@ def shipment_detail(request, pk):
     shipment = get_object_or_404(Shipment, pk=pk)
     updates  = shipment.status_updates.select_related('updated_by').order_by('-created_at')
     receipts = shipment.receipts.order_by('-created_at')
+    if request.method == 'GET' and not any(k in request.GET for k in ('details', 'created', 'share')):
+        from apps.core.receipt_views import user_can_view_receipt
+        latest = receipts.first()
+        if latest and latest.status == 'approved' and user_can_view_receipt(request.user, latest):
+            return redirect('/view/?f=/receipts/%d/pdf/' % latest.pk)
     return render(request, 'admin_panel/shipment_detail.html', {
         'shipment': shipment,
         'updates':  updates,
@@ -824,7 +829,7 @@ def shipment_set_status(request, pk):
         from apps.core.utils.refresh import refresh_documents
         refresh_documents(shipment)
         messages.success(request, f'Status updated to {shipment.get_status_display()}.')
-    return redirect('admin_panel:shipment_detail', pk=pk)
+    return redirect(reverse('admin_panel:shipment_detail', args=[pk]) + '?details=1')
 
 
 @receipt_permission_required

@@ -425,7 +425,6 @@
         </div>
 
         {# tidy-money #}
-        {% if not shipment %}
         <div class="form-group">
           <label for="{{ form.total_amount.id_for_label }}">Total Amount</label>
           {{ form.total_amount }}
@@ -435,13 +434,6 @@
           <label for="{{ form.amount_paid.id_for_label }}">Amount Paid</label>
           {{ form.amount_paid }}
         </div>
-        {% endif %}
-        {% if shipment %}
-        <div class="form-group full-width">
-          <p style="margin:0; font-size:0.85rem; color:var(--text-muted, #64748b);">Amounts live on the receipt. <a href="{% url 'admin_panel:receipt_generate' shipment.pk %}" style="font-weight:700;">Edit receipt</a></p>
-        </div>
-        {% endif %}
-
         <div class="form-group opt-field">
           <label for="{{ form.estimated_delivery.id_for_label }}">Estimated Delivery</label>
           {{ form.estimated_delivery }}
@@ -509,6 +501,21 @@
   </div>
 
 </form>
+{% if shipment %}
+<script>
+document.querySelectorAll('.form-section').forEach(function (s) {
+  var head = s.querySelector('.form-section-header'), body = s.querySelector('.form-section-body');
+  if (!head || !body) return;
+  var mark = document.createElement('span');
+  mark.style.cssText = 'margin-left:auto;font-size:1.3rem;';
+  head.appendChild(mark);
+  head.style.cssText += ';display:flex;align-items:center;gap:8px;cursor:pointer;';
+  function set(open) { body.style.display = open ? '' : 'none'; mark.textContent = open ? '\u2212' : '+'; }
+  set(!!body.querySelector('.field-error'));
+  head.onclick = function () { set(body.style.display === 'none'); };
+});
+</script>
+{% endif %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var table = document.getElementById('itemsTable');

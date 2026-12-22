@@ -61,12 +61,13 @@ document.addEventListener('DOMContentLoaded', function () {
       Array.prototype.forEach.call(tr.children, function (td, i) { if (!td.colSpan || td.colSpan === 1) td.setAttribute('data-label', heads[i] ? heads[i].textContent.trim() : ''); });
     });
   });
-  if (!/^\/(admin-panel|agent)\/$/.test(location.pathname)) {
+  var bar = document.querySelector('header.topbar');
+  if (bar && !/^\/(admin-panel|agent)\/$/.test(location.pathname)) {
     var back = document.createElement('button');
-    back.type = 'button'; back.textContent = '\u2039 Back';
-    back.style.cssText = 'position:fixed;left:12px;bottom:84px;z-index:900;padding:9px 18px;border:none;border-radius:999px;background:#0b1f4d;color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25);';
+    back.type = 'button'; back.className = 'bsa-back'; back.textContent = '\u2039';
+    back.setAttribute('aria-label', 'Back');
     back.onclick = function () { if (history.length > 1) history.back(); else location.href = '/'; };
-    document.body.appendChild(back);
+    bar.insertBefore(back, bar.firstChild);
   }
 });
 document.addEventListener('click', function (e) {
@@ -76,3 +77,12 @@ document.addEventListener('click', function (e) {
   location.href = '/view/?f=' + encodeURIComponent('/receipts/' + row.getAttribute('data-receipt-id') + '/pdf/');
 }, true);
 </script>
+<style>
+.bsa-back { flex: none; width: 40px; height: 40px; margin-right: 12px; border: none; border-radius: 999px; background: #0b1f4d; color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+header.topbar .topbar-title { margin-right: auto; }
+.btn, .btn-gold, .btn-outline-cancel, .mf-btn { border-radius: 999px !important; }
+@media (max-width: 767.98px) {
+  body > button.sidebar-toggle-mobile, header.topbar .topbar-user-zone { display: none !important; }
+  header.topbar { padding: 0 12px !important; }
+}
+</style>

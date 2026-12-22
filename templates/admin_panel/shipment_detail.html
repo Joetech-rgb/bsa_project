@@ -309,14 +309,20 @@
   </div>
 </div>
 
-{% if request.GET.created and receipts %}
+{% if request.GET.created and receipts or request.GET.share and receipts %}
+<style>
+  #postCreateModalOverlay { overflow-y: auto; align-items: flex-start !important; }
+  #postCreateModalOverlay > div { margin: auto; }
+  #postCreateModalOverlay a, #postCreateModalOverlay button { border-radius: 999px !important; }
+  {% if request.GET.share %}#postCreateModalOverlay { background: #e5e9f0 !important; }{% endif %}
+</style>
 <div id="postCreateModalOverlay" style="position:fixed; inset:0; background:rgba(10,22,40,0.55); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px;">
-  <div style="background:#ffffff; border-radius:14px; width:100%; max-width:440px; box-shadow:0 20px 60px rgba(10,22,40,0.25); padding:28px; position:relative;"><button type="button" onclick="window.location.href='{% url 'admin_panel:shipment_list' %}';" style="position:absolute; top:14px; right:14px; background:#0b1f4d; color:#ffffff; border:none; padding:7px 20px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer;">OK</button>
+  <div style="background:#ffffff; border-radius:14px; width:100%; max-width:440px; box-shadow:0 20px 60px rgba(10,22,40,0.25); padding:28px; position:relative;"><button type="button" onclick="{% if request.GET.share %}history.back(){% else %}window.location.href='{% url 'admin_panel:shipment_list' %}'{% endif %}" style="position:absolute; top:14px; right:14px; background:#0b1f4d; color:#ffffff; border:none; padding:7px 20px; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer;">OK</button>
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
       <i class="fas fa-check-circle" style="color:#16a34a; font-size:1.3rem;"></i>
-      <h3 style="margin:0; font-family:'Times New Roman', Times, serif; font-weight:800; color:#0b1f4d;">Shipment Created</h3>
+      <h3 style="margin:0; font-family:'Times New Roman', Times, serif; font-weight:800; color:#0b1f4d;">{% if request.GET.share %}Send to Client{% else %}Shipment Created{% endif %}</h3>
     </div>
-    <p style="margin:0 0 20px; color:#64748b; font-size:0.88rem;">{{ shipment.tracking_number }} is ready. What would you like to do with the receipt?</p>
+    <p style="margin:0 0 20px; color:#64748b; font-size:0.88rem;">{{ shipment.tracking_number }} {% if request.GET.share %}- choose who to send the receipt to.{% else %}is ready. What would you like to do with the receipt?{% endif %}</p>
 
     <div style="display:flex; flex-direction:column; gap:10px;">
       {% with r=receipts.first %}{% if r.pdf_file %}<a href="{{ r.pdf_path }}" target="_blank" style="display:flex; align-items:center; justify-content:center; gap:8px; background:#0b1f4d; color:#ffffff; text-decoration:none; padding:12px; border-radius:8px; font-weight:700; font-size:0.9rem;"><i class="fas fa-eye"></i> View Receipt</a>{% endif %}

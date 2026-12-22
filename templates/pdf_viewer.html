@@ -18,7 +18,13 @@ p{text-align:center;color:#0b1f4d}
 <main id="pages"><p>Loading...</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-document.getElementById('back').onclick = function () { if (history.length > 1) history.back(); else location.href = '/'; };
+var bsaList = '';
+document.getElementById('back').onclick = function () {
+  // After saving an edit, go to Shipments instead of back into the form
+  if (bsaList && /\/(edit|receipts?\/generate)\//.test(document.referrer)) location.href = bsaList;
+  else if (history.length > 1) history.back();
+  else location.href = bsaList || '/';
+};
 (async function () {
   var box = document.getElementById('pages');
   try {
@@ -56,13 +62,15 @@ document.getElementById('back').onclick = function () { if (history.length > 1) 
   function pill(label, href, colour) {
     var a = document.createElement('a');
     a.textContent = label; a.href = href;
-    a.style.cssText = 'padding:12px 24px;border-radius:999px;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);background:' + colour;
+    a.style.cssText = 'padding:12px 18px;white-space:nowrap;border-radius:999px;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);background:' + colour;
     box.appendChild(a);
   }
   var n = d.phone.replace(/[^0-9]/g, '');
   if (n.length === 10 && n.charAt(0) === '0') n = '233' + n.slice(1);
-  pill('Share', 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hello, here is your BSA receipt ' + d.number + ': ' + d.share), '#1faf54');
+  bsaList = d.list;
   if (d.edit) pill('Edit', d.edit, '#0b1f4d');
+  pill('Send to client', d.send || 'https://wa.me/' + n + '?text=' + encodeURIComponent('Hello, here is your BSA receipt ' + d.number + ': ' + d.share), '#1faf54');
+  pill('Details', d.details, '#64748b');
 })();
 </script>
 </body>

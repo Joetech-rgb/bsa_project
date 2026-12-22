@@ -219,7 +219,12 @@ def receipt_info(request, pk):
     if not user_can_view_receipt(request.user, receipt):
         raise PermissionDenied
     can_edit = request.user.is_admin_user or request.user.is_warehouse_user
+    portal = 'admin_panel' if can_edit else 'agents'
+    detail = reverse(portal + ':shipment_detail', args=[receipt.shipment_id])
     return JsonResponse({
+        'details': detail + '?details=1',
+        'send': detail + '?share=1' if can_edit else '',
+        'list': reverse(portal + ':shipment_list'),
         'number': receipt.receipt_number,
         'phone': str(receipt.shipment.recipient_phone or ''),
         'share': request.build_absolute_uri(reverse('receipt_shared', args=[make_share_token(receipt)])),

@@ -71,6 +71,11 @@ def shipment_detail(request, pk):
     shipment = get_object_or_404(Shipment, pk=pk)
     updates  = shipment.status_updates.select_related('updated_by').order_by('-created_at')
     receipts = shipment.receipts.order_by('-created_at')
+    if request.method == 'GET' and not any(k in request.GET for k in ('details', 'created', 'share')):
+        from apps.core.receipt_views import user_can_view_receipt
+        latest = receipts.first()
+        if latest and latest.status == 'approved' and user_can_view_receipt(request.user, latest):
+            return redirect('/view/?f=/receipts/%d/pdf/' % latest.pk)
     return render(request, 'agents/shipment_detail.html', {
         'shipment': shipment,
         'updates':  updates,
@@ -98,7 +103,8 @@ def update_status(request, pk):
             messages.success(request, f'Status updated to {shipment.get_status_display()}.')
         else:
             messages.error(request, 'Invalid status.')
-    return redirect('agents:shipment_detail', pk=pk)
+    from django.urls import reverse
+    return redirect(reverse('agents:shipment_detail', args=[pk]) + '?details=1')
 
 
 @agent_required
