@@ -104,3 +104,21 @@ def receipt_shared(request, token):
 def receipts_blocked(request, *args, **kwargs):
     """Direct /media/receipts/... access is never allowed."""
     raise Http404
+
+@never_cache
+def manifest_shared(request, token):
+    from apps.shipments.models import ReceiptManifest
+    try:
+        data = signing.loads(token, salt='bsa.manifest.share.v1', max_age=7 * 86400)
+    except signing.BadSignature:
+        return HttpResponse('This manifest link is invalid or has expired.', status=410, content_type='text/plain')
+    m = get_object_or_404(ReceiptManifest, pk=data.get('m'))
+    if not m.pdf_file:
+        raise Http404
+    try:
+        handle = m.pdf_file.open('rb')
+    except OSError:
+        raise Http404
+    response = FileResponse(handle, content_type='application/pdf', filename='BSA_Manifest_%04d.pdf' % m.pk)
+    response['Cache-Control'] = 'private, no-store'
+    return response

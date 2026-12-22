@@ -28,6 +28,7 @@ urlpatterns = [
     # They are only delivered through the authorised views below.
     re_path(r'^%sreceipts/' % settings.MEDIA_URL.lstrip('/'), receipt_views.receipts_blocked),
     path('receipts/<int:pk>/pdf/', receipt_views.receipt_pdf, name='receipt_pdf'),
+    path('m/<str:token>/', receipt_views.manifest_shared, name='manifest_shared'),
     path('r/<str:token>/', receipt_views.receipt_shared, name='receipt_shared'),
 
     # Django built-in admin (superuser only)

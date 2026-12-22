@@ -806,3 +806,25 @@ def shipment_set_status(request, pk):
         ShipmentStatusUpdate.objects.create(shipment=shipment, status=new_status, updated_by=request.user)
         messages.success(request, f'Status updated to {shipment.get_status_display()}.')
     return redirect('admin_panel:shipment_detail', pk=pk)
+
+
+@admin_required
+def manifest_share_info(request):
+    from django.core import signing
+    from django.http import JsonResponse
+    from django.urls import reverse
+    if request.method != 'POST':
+        return JsonResponse({'ok': False}, status=405)
+    if Receipt.objects.filter(status='approved', manifests__isnull=True).exists():
+        receipt_manifest_create(request)
+    m = ReceiptManifest.objects.order_by('-pk').first()
+    if not m:
+        return JsonResponse({'ok': False, 'message': 'No receipts yet.'})
+    token = signing.dumps({'m': m.pk}, salt='bsa.manifest.share.v1')
+    people = CustomUser.objects.filter(role__in=['agent', 'warehouse'], is_active=True).exclude(phone='')
+    return JsonResponse({
+        'ok': True, 'number': m.pk, 'count': m.receipt_count,
+        'print_url': reverse('admin_panel:receipt_manifest_file', args=[m.pk]),
+        'share_url': request.build_absolute_uri(reverse('manifest_shared', args=[token])),
+        'people': [{'name': u.get_full_name() or u.username, 'phone': str(u.phone)} for u in people if u.phone],
+    })

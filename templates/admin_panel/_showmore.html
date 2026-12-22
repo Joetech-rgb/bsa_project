@@ -1,0 +1,31 @@
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  function limit(list, max) {
+    var items = Array.prototype.filter.call(list.children, function (c) { return c.tagName !== 'SCRIPT'; });
+    if (items.length <= max) return;
+    var open = false, btn = document.createElement('button');
+    btn.type = 'button';
+    btn.style.cssText = 'display:block;width:100%;margin:10px 0;padding:12px;border:1px solid #d99a1b;border-radius:10px;background:#fff8e8;color:#0b1f4d;font-weight:700;cursor:pointer;';
+    function draw() {
+      items.forEach(function (el, i) { if (i >= max) el.style.display = open ? '' : 'none'; });
+      btn.textContent = open ? 'Show less' : 'Show all (' + items.length + ')';
+    }
+    btn.onclick = function () { open = !open; draw(); };
+    var after = list.tagName === 'TBODY' ? list.closest('table') : list;
+    after.parentNode.insertBefore(btn, after.nextSibling);
+    draw();
+  }
+  document.querySelectorAll('.rp-list.rp-only-mobile, .rp-only-desktop tbody, .rp-list[style], .mf-list').forEach(function (l) { limit(l, 2); });
+  document.querySelectorAll('h2, h3, h4').forEach(function (h) {
+    if (h.textContent.trim().toLowerCase() !== 'recent shipments') return;
+    var box = h.parentNode;
+    for (var up = 0; up < 3 && box; up++, box = box.parentNode) {
+      var lists = Array.prototype.filter.call(box.querySelectorAll('*'), function (el) {
+        var k = el.children;
+        return k.length > 3 && el.tagName !== 'TR' && el.tagName !== 'SELECT' && Array.prototype.every.call(k, function (c) { return c.tagName === k[0].tagName; });
+      });
+      if (lists.length) { lists.forEach(function (l) { limit(l, 3); }); break; }
+    }
+  });
+});
+</script>
