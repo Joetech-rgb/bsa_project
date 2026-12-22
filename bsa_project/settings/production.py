@@ -70,7 +70,6 @@ EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
 EMAIL_TIMEOUT = 10
 
 # ─── Static Files — WhiteNoise with compression + immutable caching ───────────
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # ─── Production Logging ───────────────────────────────────────────────────────
 LOGS_DIR = BASE_DIR / 'logs'  # noqa: F405
