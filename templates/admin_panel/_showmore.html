@@ -5,10 +5,10 @@ document.addEventListener('DOMContentLoaded', function () {
     if (items.length <= max) return;
     var open = false, btn = document.createElement('button');
     btn.type = 'button';
-    btn.style.cssText = 'display:block;width:100%;margin:10px 0;padding:12px;border:1px solid #d99a1b;border-radius:10px;background:#fff8e8;color:#0b1f4d;font-weight:700;cursor:pointer;';
+    btn.style.cssText = 'display:block;margin:8px 0 8px auto;padding:6px 0;border:none;background:none;color:#0b1f4d;font-weight:700;font-size:.9rem;cursor:pointer;';
     function draw() {
       items.forEach(function (el, i) { if (i >= max) el.style.display = open ? '' : 'none'; });
-      btn.textContent = open ? 'Show less' : 'Show all (' + items.length + ')';
+      btn.textContent = open ? 'Show less' : 'See all (' + items.length + ') \u203a';
     }
     btn.onclick = function () { open = !open; draw(); };
     var after = list.tagName === 'TBODY' ? list.closest('table') : list;
@@ -28,4 +28,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 });
+</script>
+<script>
+document.addEventListener('click', function (e) {
+  var a = e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a) return;
+  var u = new URL(a.href, location.href);
+  if (u.origin !== location.origin || u.searchParams.get('download')) return;
+  if (!/^\/(admin-panel\/receipts\/manifest\/(\d+\/)?pdf|receipts\/\d+\/pdf)\/$/.test(u.pathname)) return;
+  e.preventDefault();
+  location.href = '/view/?f=' + encodeURIComponent(u.pathname);
+}, true);
 </script>

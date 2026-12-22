@@ -4,7 +4,7 @@ Each app owns its own urls.py — this file only wires them together.
 """
 from django.contrib import admin
 from django.urls import path, re_path, include
-from django.views.generic.base import RedirectView
+from django.views.generic.base import RedirectView, TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
 from apps.core import views as core_views
@@ -29,6 +29,7 @@ urlpatterns = [
     re_path(r'^%sreceipts/' % settings.MEDIA_URL.lstrip('/'), receipt_views.receipts_blocked),
     path('receipts/<int:pk>/pdf/', receipt_views.receipt_pdf, name='receipt_pdf'),
     path('m/<str:token>/', receipt_views.manifest_shared, name='manifest_shared'),
+    path('view/', TemplateView.as_view(template_name='pdf_viewer.html'), name='pdf_viewer'),
     path('r/<str:token>/', receipt_views.receipt_shared, name='receipt_shared'),
 
     # Django built-in admin (superuser only)
