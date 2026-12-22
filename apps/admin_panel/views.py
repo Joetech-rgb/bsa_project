@@ -6,6 +6,7 @@ from django.db.models import Q, Prefetch
 from django.utils import timezone
 from django.http import HttpResponse
 
+from apps.accounts.decorators import receipt_permission_required
 from apps.accounts.decorators import admin_required
 from apps.accounts.models import CustomUser
 from apps.shipments.models import Shipment, ShipmentStatusUpdate, ShipmentItem, Receipt, ReceiptManifest
@@ -20,7 +21,7 @@ logger = logging.getLogger('apps.admin_panel')
 
 # --- DASHBOARD -----------------------------------------------
 
-@admin_required
+@receipt_permission_required
 def dashboard(request):
     total_shipments  = Shipment.objects.count()
     in_transit       = Shipment.objects.filter(status='in_transit').count()
@@ -56,7 +57,7 @@ def dashboard(request):
 
 # --- SHIPMENTS -----------------------------------------------
 
-@admin_required
+@receipt_permission_required
 def shipment_list(request):
     qs = Shipment.objects.select_related('created_by').order_by('-created_at')
     q      = request.GET.get('q', '').strip()
@@ -82,7 +83,7 @@ def shipment_list(request):
     })
 
 
-@admin_required
+@receipt_permission_required
 def shipment_create(request):
     if request.method == 'POST':
         form = ShipmentForm(request.POST)
@@ -117,7 +118,7 @@ def shipment_create(request):
     return render(request, 'admin_panel/shipment_create.html', {'form': form})
 
 
-@admin_required
+@receipt_permission_required
 def shipment_edit(request, pk):
     shipment   = get_object_or_404(Shipment, pk=pk)
     old_status = shipment.status
@@ -144,7 +145,7 @@ def shipment_edit(request, pk):
     })
 
 
-@admin_required
+@receipt_permission_required
 def shipment_detail(request, pk):
     shipment = get_object_or_404(Shipment, pk=pk)
     updates  = shipment.status_updates.select_related('updated_by').order_by('-created_at')
@@ -280,7 +281,7 @@ def worker_toggle_active(request, pk):
 
 # --- RECEIPTS ------------------------------------------------
 
-@admin_required
+@receipt_permission_required
 def receipt_list(request):
     from apps.core.utils.receipt import backfill_receipt_pdfs
     from django.db.models import Q
@@ -335,7 +336,7 @@ def receipt_list(request):
     })
 
 
-@admin_required
+@receipt_permission_required
 def receipt_bulk_download(request):
     """
     'Download All' on the receipts page. Bundles every receipt into a ZIP:
@@ -363,7 +364,7 @@ def receipt_bulk_download(request):
     return response
 
 
-@admin_required
+@receipt_permission_required
 def receipt_generate(request, pk):
     """
     Admin can generate receipts directly too. Auto-finalized, same as agents —
@@ -402,7 +403,7 @@ def receipt_generate(request, pk):
     })
 
 
-@admin_required
+@receipt_permission_required
 def receipt_approve(request, pk):
     """
     Kept as a manual override tool only — e.g. to fix a legacy pending
@@ -442,7 +443,7 @@ def worker_reset_password(request, pk):
 
 # --- REPORTS -------------------------------------------------
 
-@admin_required
+@receipt_permission_required
 def reports(request):
     """
     Shipments received + receipts generated for any period, grouped by day or
@@ -655,7 +656,7 @@ def _local_date(dt):
     return (timezone.localtime(dt) if timezone.is_aware(dt) else dt).date()
 
 
-@admin_required
+@receipt_permission_required
 def receipt_manifest(request):
     from decimal import Decimal
     from apps.core.utils.receipt import backfill_receipt_pdfs
@@ -687,7 +688,7 @@ def receipt_manifest(request):
     })
 
 
-@admin_required
+@receipt_permission_required
 def receipt_manifest_create(request):
     from datetime import date
     from django.core.files.base import ContentFile
@@ -736,7 +737,7 @@ def receipt_manifest_create(request):
     return redirect(reverse('admin_panel:receipt_manifest') + f'?created={manifest.pk}')
 
 
-@admin_required
+@receipt_permission_required
 def receipt_manifest_file(request, pk):
     from apps.core.utils.receipt import generate_receipts_combined_pdf
     from apps.shipments.models import ReceiptManifest
@@ -760,7 +761,7 @@ def receipt_manifest_file(request, pk):
     return response
 
 
-@admin_required
+@receipt_permission_required
 def receipt_manifest_pdf(request):
     """Every receipt in one PDF (kept for old links)."""
     from apps.core.utils.receipt import generate_receipts_combined_pdf
@@ -779,7 +780,7 @@ def receipt_manifest_pdf(request):
 
 # --- WHATSAPP STATUS ---------------------------------------------
 
-@admin_required
+@receipt_permission_required
 def whatsapp_status(request, pk):
     """Remember whether the sender / receiver is on WhatsApp (POST who=sender|receiver value=yes|no)."""
     from django.http import JsonResponse
@@ -796,7 +797,7 @@ def whatsapp_status(request, pk):
     return JsonResponse({'ok': True, 'who': who, 'value': value})
 
 
-@admin_required
+@receipt_permission_required
 def shipment_set_status(request, pk):
     shipment = get_object_or_404(Shipment, pk=pk)
     new_status = request.POST.get('status')
@@ -808,7 +809,7 @@ def shipment_set_status(request, pk):
     return redirect('admin_panel:shipment_detail', pk=pk)
 
 
-@admin_required
+@receipt_permission_required
 def manifest_share_info(request):
     from django.core import signing
     from django.http import JsonResponse

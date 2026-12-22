@@ -1,19 +1,11 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manifests - BSA</title>
-</head>
-<body style="margin:0; background:#f8fafc; font-family:system-ui,sans-serif; color:#0b1f4d;">
-<header style="background:#0b1f4d; padding:16px;"><a href="/" onclick="if(history.length>1){history.back();return false}" style="color:#fff; text-decoration:none; font-weight:700;">&lsaquo; Back</a></header>
-<main style="padding:16px; max-width:600px; margin:auto;">
-<h2>Manifests</h2>
+{% extends "agents/base_agent.html" %}
+{% block title %}Manifests{% endblock %}
+{% block page_title %}Manifests{% endblock %}
+{% block content %}
+<h2 style="color:#0b1f4d;">Manifests</h2>
 {% for m in manifests %}
 <a href="{% url 'pdf_viewer' %}?f={% url 'manifest_staff_pdf' m.pk %}" style="display:flex; justify-content:space-between; padding:16px 0; border-bottom:1px solid #e2e8f0; color:#0b1f4d; text-decoration:none;"><span><b>Manifest {{ m.pk }}</b><br><small>{{ m.created_at|date:"d M Y, H:i" }} &middot; {{ m.receipt_count }} receipt{{ m.receipt_count|pluralize }}</small></span><span>&rsaquo;</span></a>
 {% empty %}
 <p>No manifests yet.</p>
 {% endfor %}
-</main>
-</body>
-</html>
+{% endblock %}

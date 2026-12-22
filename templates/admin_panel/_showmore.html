@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
     draw();
   }
   document.querySelectorAll('.rp-list.rp-only-mobile, .rp-only-desktop tbody, .rp-list[style], .mf-list').forEach(function (l) { limit(l, 2); });
+  if (/\/receipts\/$/.test(location.pathname)) document.querySelectorAll('table tbody').forEach(function (l) { limit(l, 3); });
   document.querySelectorAll('h2, h3, h4').forEach(function (h) {
     if (h.textContent.trim().toLowerCase() !== 'recent shipments') return;
     var box = h.parentNode;
