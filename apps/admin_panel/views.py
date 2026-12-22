@@ -815,15 +815,18 @@ def manifest_share_info(request):
     from django.urls import reverse
     if request.method != 'POST':
         return JsonResponse({'ok': False}, status=405)
-    if Receipt.objects.filter(status='approved', manifests__isnull=True).exists():
+    pick = request.POST.get('manifest', '')
+    if not pick and Receipt.objects.filter(status='approved', manifests__isnull=True).exists():
         receipt_manifest_create(request)
-    m = ReceiptManifest.objects.order_by('-pk').first()
+    qs = ReceiptManifest.objects.filter(pk=pick) if pick.isdigit() else ReceiptManifest.objects.order_by('-pk')
+    m = qs.first()
     if not m:
         return JsonResponse({'ok': False, 'message': 'No receipts yet.'})
     token = signing.dumps({'m': m.pk}, salt='bsa.manifest.share.v1')
     people = CustomUser.objects.filter(role__in=['agent', 'warehouse'], is_active=True).exclude(phone='')
     return JsonResponse({
-        'ok': True, 'number': m.pk, 'count': m.receipt_count,
+        'ok': True, 'number': m.pk,
+        'all': [{'id': x.pk, 'label': 'Manifest %d - %s' % (x.pk, timezone.localtime(x.created_at).strftime('%d %b'))} for x in ReceiptManifest.objects.order_by('-pk')], 'count': m.receipt_count,
         'print_url': reverse('admin_panel:receipt_manifest_file', args=[m.pk]),
         'share_url': request.build_absolute_uri(reverse('manifest_shared', args=[token])),
         'people': [{'name': u.get_full_name() or u.username, 'phone': str(u.phone)} for u in people if u.phone],

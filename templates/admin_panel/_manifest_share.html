@@ -5,6 +5,7 @@
       <strong id="msTitle">Preparing manifest...</strong>
       <button type="button" aria-label="Close" onclick="document.getElementById('msBox').style.display='none'" style="border:none; background:none; font-size:1.6rem; color:#64748b;">&times;</button>
     </div>
+    <select id="msPick" aria-label="Choose manifest" onchange="bsaShareManifest(this.value)" style="width:100%; margin-top:12px; padding:12px; font-size:16px; border:1px solid #cbd5e1; border-radius:10px;"></select>
     <div id="msBody" style="display:none;">
       <a id="msPrint" style="display:flex; justify-content:space-between; padding:16px 0; border-bottom:1px solid #e2e8f0; color:#0b1f4d; text-decoration:none; font-weight:600;"><span>View and print</span><span>&rsaquo;</span></a>
       <label for="msPhone" style="display:block; margin-top:16px; font-size:.85rem; color:#64748b;">Send to agent on WhatsApp</label>
@@ -15,11 +16,11 @@
   </div>
 </div>
 <script>
-function bsaShareManifest() {
+function bsaShareManifest(pick) {
   var box = document.getElementById('msBox'), title = document.getElementById('msTitle'), body = document.getElementById('msBody');
   var phone = document.getElementById('msPhone'), send = document.getElementById('msSend');
   box.style.display = 'flex'; body.style.display = 'none'; title.textContent = 'Preparing manifest...';
-  var data = new FormData(); data.append('mode', 'new');
+  var data = new FormData(); data.append('mode', 'new'); data.append('manifest', pick || '');
   fetch("{% url 'admin_panel:manifest_share_info' %}", {method: 'POST', body: data, credentials: 'same-origin',
     headers: {'X-CSRFToken': box.querySelector('[name=csrfmiddlewaretoken]').value}})
   .then(function (r) { return r.json(); })
@@ -27,6 +28,8 @@ function bsaShareManifest() {
     if (!d.ok) { title.textContent = d.message || 'Could not prepare the manifest.'; return; }
     title.textContent = 'Manifest ' + d.number + ' (' + d.count + ' receipts)';
     document.getElementById('msPrint').href = d.print_url;
+    var sel = document.getElementById('msPick'); sel.innerHTML = '';
+    d.all.forEach(function (m) { sel.add(new Option(m.label, m.id, false, m.id === d.number)); });
     var list = document.getElementById('msPeople'); list.innerHTML = '';
     d.people.forEach(function (p) { var o = document.createElement('option'); o.value = p.phone; o.label = p.name; list.appendChild(o); });
     function update() {

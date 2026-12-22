@@ -73,6 +73,8 @@
 
   
 
+  <button type="button" class="mf-btn gold" onclick="bsaShareManifest()" style="width:100%;">Share Manifest</button>
+  {% include "admin_panel/_manifest_share.html" %}
   <h3 class="mf-h">Saved manifests</h3>
   {% if manifests %}
   <div class="mf-list">
@@ -86,6 +88,7 @@
         <a class="mf-btn soft small" href="{% url 'admin_panel:receipt_manifest_file' m.pk %}?download=1">Download</a>
         <button type="button" class="mf-btn soft small" data-print="{% url 'admin_panel:receipt_manifest_file' m.pk %}">Print</button>
       </div>
+      <button type="button" class="mf-btn soft small" onclick="bsaShareManifest({{ m.pk }})" style="width:100%; margin-top:8px;">Share</button>
     </div>
     {% endfor %}
   </div>

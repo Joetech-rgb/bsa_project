@@ -122,3 +122,33 @@ def manifest_shared(request, token):
     response = FileResponse(handle, content_type='application/pdf', filename='BSA_Manifest_%04d.pdf' % m.pk)
     response['Cache-Control'] = 'private, no-store'
     return response
+
+
+def _is_staff_member(user):
+    return user.is_active and (user.is_admin_user or (user.is_approved and (user.is_agent_user or user.is_warehouse_user)))
+
+
+@never_cache
+@login_required(login_url=reverse_lazy('accounts:login'))
+def manifest_list(request):
+    from django.shortcuts import render
+    from apps.shipments.models import ReceiptManifest
+    if not _is_staff_member(request.user):
+        raise PermissionDenied
+    return render(request, 'manifests.html', {'manifests': ReceiptManifest.objects.order_by('-pk')})
+
+
+@never_cache
+@login_required(login_url=reverse_lazy('accounts:login'))
+def manifest_staff_pdf(request, pk):
+    from apps.shipments.models import ReceiptManifest
+    if not _is_staff_member(request.user):
+        raise PermissionDenied
+    m = get_object_or_404(ReceiptManifest, pk=pk)
+    if not m.pdf_file:
+        raise Http404
+    try:
+        handle = m.pdf_file.open('rb')
+    except OSError:
+        raise Http404
+    return FileResponse(handle, content_type='application/pdf', filename='BSA_Manifest_%04d.pdf' % m.pk)

@@ -30,6 +30,8 @@ urlpatterns = [
     path('receipts/<int:pk>/pdf/', receipt_views.receipt_pdf, name='receipt_pdf'),
     path('m/<str:token>/', receipt_views.manifest_shared, name='manifest_shared'),
     path('view/', TemplateView.as_view(template_name='pdf_viewer.html'), name='pdf_viewer'),
+    path('manifests/', receipt_views.manifest_list, name='manifest_list'),
+    path('manifests/<int:pk>/pdf/', receipt_views.manifest_staff_pdf, name='manifest_staff_pdf'),
     path('r/<str:token>/', receipt_views.receipt_shared, name='receipt_shared'),
 
     # Django built-in admin (superuser only)

@@ -23,7 +23,7 @@ document.getElementById('back').onclick = function () { if (history.length > 1) 
   var box = document.getElementById('pages');
   try {
     var f = new URLSearchParams(location.search).get('f') || '';
-    if (!/^\/(admin-panel\/receipts\/manifest\/(\d+\/)?pdf|receipts\/\d+\/pdf)\/$/.test(f)) throw 0;
+    if (!/^\/(admin-panel\/receipts\/manifest\/(\d+\/)?pdf|receipts\/\d+\/pdf|manifests\/\d+\/pdf)\/$/.test(f)) throw 0;
     var res = await fetch(f, {credentials: 'same-origin'});
     if (!res.ok || (res.headers.get('content-type') || '').indexOf('pdf') < 0) throw 0;
     var blob = await res.blob();

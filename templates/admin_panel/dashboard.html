@@ -362,6 +362,8 @@
             <span class="btn-label">Create Manifest</span>
           </button>
         </form>
+        <button type="button" onclick="bsaShareManifest()" class="kc-action-row-btn" style="background:#0b1f4d; color:#fff; border:none; cursor:pointer; font:inherit;"><span class="btn-label">Share Manifest</span></button>
+        {% include "admin_panel/_manifest_share.html" %}
         <a href="{% url 'admin_panel:receipt_list' %}" class="kc-action-row-btn" style="background: #f1f5f9; color: var(--kc-navy-dark);">
           <svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 3v18l3-2 3 2 3-2 3 2 3-2 3 2V3l-3 2-3-2-3 2-3-2-3 2-3-2z"/></svg>
           <span class="btn-label">Receipts</span>
