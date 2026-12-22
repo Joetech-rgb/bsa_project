@@ -84,7 +84,7 @@ def _logo_path():
     — using settings.MEDIA_ROOT instead of hardcoding the Windows path so this
     still works if the project is deployed to Linux later.
     """
-    path = os.path.join(settings.MEDIA_ROOT, LOGO_FILENAME)
+    path = os.path.join(settings.BASE_DIR, 'static', 'img', LOGO_FILENAME)
     return path if os.path.exists(path) else None
 
 
@@ -124,7 +124,7 @@ def _header(styles):
         # width - ReportLab draws the image at its explicit size regardless
         # of column width, so it bled into the "SERVICES" / address text
         # next to it. Shrunk to fit safely within the column plus padding.
-        logo = Image(logo_path, width=16 * mm, height=16 * mm)
+        logo = Image(logo_path, width=19 * mm, height=18.2 * mm)
     else:
         logo = Paragraph('BSA', styles['BSATitle'])
 
