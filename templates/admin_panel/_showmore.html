@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var bar = document.querySelector('header.topbar');
   if (bar && !/^\/(admin-panel|agent)\/$/.test(location.pathname)) {
     var back = document.createElement('button');
-    back.type = 'button'; back.className = 'bsa-back'; back.textContent = '\u2039';
+    back.type = 'button'; back.className = 'bsa-back'; back.textContent = 'Back';
     back.setAttribute('aria-label', 'Back');
     back.onclick = function () { if (history.length > 1) history.back(); else location.href = '/'; };
     bar.insertBefore(back, bar.firstChild);
@@ -78,7 +78,7 @@ document.addEventListener('click', function (e) {
 }, true);
 </script>
 <style>
-.bsa-back { flex: none; width: 40px; height: 40px; margin-right: 12px; border: none; border-radius: 999px; background: #0b1f4d; color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.bsa-back { flex: none; height: 34px; padding: 0 16px; margin-right: 12px; border: none; border-radius: 999px; background: #0b1f4d; color: #fff; font-size: .85rem; font-weight: 700; cursor: pointer; }
 header.topbar .topbar-title { margin-right: auto; }
 .btn, .btn-gold, .btn-outline-cancel, .mf-btn { border-radius: 999px !important; }
 @media (max-width: 767.98px) {

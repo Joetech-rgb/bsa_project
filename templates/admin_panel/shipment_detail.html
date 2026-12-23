@@ -1,313 +1,126 @@
 {% extends "admin_panel/base_admin.html" %}
 {% load bsa_site %}
+{% load static %}
 {% load contact_links %}
 {% block title %}{{ shipment.tracking_number }} — BSA Admin{% endblock %}
 {% block page_title %}Shipment Detail{% endblock %}
 
 {% block content %}
-
 <style>
-  /* Local Design Tokens */
-  :root {
-    --card-bg: #ffffff;
-    --card-border: #e2e8f0;
-    --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
-    --text-main: #0f172a;
-    --text-muted: #64748b;
-    --text-label: #475569;
-    --accent-navy: #1e293b;
-    --accent-gold: #b87f10;
-    --accent-gold-bg: #fef3c7;
-    --status-bg: #f1f5f9;
-  }
-
-  /* Structural Layout */
-  .detail-layout-grid {
-    display: grid;
-    grid-template-columns: 1fr 360px;
-    gap: 24px;
-    align-items: start;
-  }
-
-  @media (max-width: 1024px) {
-    .detail-layout-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* Page Header */
-  .page-header-admin {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--card-border);
-  }
-
-  .page-header-admin h1 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--text-main);
-    letter-spacing: -0.025em;
-    margin: 0;
-  }
-
-  .page-header-admin p {
-    font-size: 0.875rem;
-    color: var(--text-muted);
-    margin: 4px 0 0 0;
-  }
-
-  /* Cards Styling */
-  .ui-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    box-shadow: var(--card-shadow);
-    overflow: hidden;
-    margin-bottom: 20px;
-    transition: border-color 0.2s ease;
-  }
-
-  .ui-card:hover {
-    border-color: #cbd5e1;
-  }
-
-  .ui-card-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--card-border);
-    background: #fafafa;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .ui-card-header h3 {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text-main);
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .ui-card-header h3 i {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-  }
-
-  .ui-card-body {
-    padding: 20px;
-  }
-
-  /* Detail Key-Value Grids */
-  .detail-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px 16px;
-  }
-
-  @media (max-width: 640px) {
-    .detail-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .detail-item {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .detail-item label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
-  }
-
-  .detail-item span {
-    font-size: 0.925rem;
-    font-weight: 500;
-    color: var(--text-main);
-    line-height: 1.4;
-  }
-
-  /* Tracking Chip & Badges */
-  .tracking-chip {
-    display: inline-block;
-    font-family: 'Times New Roman', Times, serif;
-    font-weight: 600;
-    background: #f1f5f9;
-    color: #334155;
-    padding: 3px 8px;
-    border-radius: 6px;
-    border: 1px solid #e2e8f0;
-    font-size: 0.85rem;
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: capitalize;
-    background: var(--status-bg);
-    color: var(--text-main);
-  }
-
-  /* Action Buttons */
-  .btn-group {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.15s ease-in-out;
-    cursor: pointer;
-    border: 1px solid transparent;
-  }
-
-  .btn-primary {
-    background: #2563eb;
-    color: #ffffff;
-  }
-  .btn-primary:hover {
-    background: #1d4ed8;
-  }
-
-  .btn-gold {
-    background: var(--accent-gold-bg);
-    color: #92400e;
-    border-color: #fde68a;
-  }
-  .btn-gold:hover {
-    background: #fef08a;
-  }
-
-  .btn-outline {
-    background: #ffffff;
-    color: var(--text-main);
-    border-color: var(--card-border);
-  }
-  .btn-outline:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1;
-  }
-
-  .btn-whatsapp {
-    background: #ecfdf5;
-    color: #047857;
-    border-color: #a7f3d0;
-  }
-  .btn-whatsapp:hover {
-    background: #d1fae5;
-  }
-
-  /* Receipt Rows */
-  .receipt-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px;
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    background: #ffffff;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  /* Timeline */
-  .timeline {
-    position: relative;
-    padding-left: 28px;
-  }
-
-  .timeline-line {
-    position: absolute;
-    left: 11px;
-    top: 6px;
-    bottom: 6px;
-    width: 2px;
-    background: #e2e8f0;
-  }
-
-  .timeline-node {
-    position: relative;
-    padding-bottom: 22px;
-  }
-
-  .timeline-node:last-child {
-    padding-bottom: 0;
-  }
-
-  .timeline-dot {
-    position: absolute;
-    left: -28px;
-    top: 3px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #cbd5e1;
-    border: 3px solid #ffffff;
-    box-shadow: 0 0 0 2px #cbd5e1;
-  }
-
-  .timeline-node.latest .timeline-dot {
-    background: #2563eb;
-    box-shadow: 0 0 0 2px #2563eb;
-  }
-
-  /* Empty State */
-  .empty-state {
-    text-align: center;
-    padding: 32px 16px;
-    color: var(--text-muted);
-  }
-  .empty-state i {
-    font-size: 1.75rem;
-    margin-bottom: 8px;
-    opacity: 0.5;
-  }
-  .empty-state p {
-    margin: 0;
-    font-size: 0.875rem;
-  }
+  .rc-sheet { max-width: 620px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; padding: 20px 16px; color: #0b1f4d; }
+  .rc-head { display: flex; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 3px solid #d99a1b; }
+  .rc-head img { width: 60px; height: auto; }
+  .rc-head b { display: block; font-family: 'Times New Roman', serif; }
+  .rc-head small { display: block; color: #475569; }
+  .rc-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0; font-size: .85rem; }
+  .rc-meta strong { font-family: 'Times New Roman', serif; font-size: 1.05rem; letter-spacing: 1px; }
+  .rc-people { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rc-box { border: 1px solid #cbd5e1; font-size: .82rem; overflow-wrap: anywhere; }
+  .rc-box h4 { margin: 0; padding: 6px 8px; background: #f1f5f9; font-size: .68rem; letter-spacing: .5px; }
+  .rc-box p { margin: 0; padding: 5px 8px; }
+  .rc-grid { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .82rem; table-layout: fixed; }
+  .rc-grid th, .rc-grid td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .rc-grid .navy th, .rc-grid .navy td { background: #0b1f4d; color: #fff; font-weight: 700; }
+  .rc-money th { background: #f1f5f9; font-size: .68rem; }
+  .rc-money th, .rc-money td { text-align: center; font-weight: 700; }
+  .rc-status { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: .85rem; }
+  .rc-status select { padding: 6px 12px; border: 1px solid #d99a1b; border-radius: 999px; background: #fff; color: #0b1f4d; font-size: 16px; max-width: 70%; }
+  .rc-sheet details { margin-top: 12px; border-top: 1px solid #e2e8f0; padding-top: 10px; font-size: .84rem; }
+  .rc-sheet summary { cursor: pointer; font-weight: 700; }
+  .rc-sheet details p { margin: 8px 0 0; }
+  .rc-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 24px; }
+  .rc-actions a { padding: 8px 16px; border-radius: 999px; background: #0b1f4d; color: #fff; font-size: .82rem; font-weight: 700; text-decoration: none; }
+  .rc-actions a.green { background: #1faf54; }
+  .rc-actions a.gold { background: #d99a1b; color: #0b1f4d; }
 </style>
 
-<div class="page-header-admin">
-  <div>
-    <h1>{{ shipment.tracking_number }}</h1>
-    <p>Created {{ shipment.created_at|date:"d M Y, H:i" }}</p>
+{% with r=receipts.first %}
+<div class="rc-sheet">
+  <div class="rc-head">
+    <img src="{% static 'img/bsa_logo.png' %}" alt="BSA">
+    <div>
+      <b>SHIPPING &amp; AIR FREIGHT SERVICES</b>
+      <small>99 Dorrington Close, Luton-LU3 1XP, UK</small>
+      <small>Tel: 07427029116 / 07472766627</small>
+    </div>
   </div>
-  <div class="btn-group">
-    <a href="{% url 'admin_panel:shipment_edit' shipment.pk %}" class="btn btn-gold">
-      <i class="fas fa-edit"></i> Edit
-    </a>
-    <a href="{% url 'admin_panel:receipt_generate' shipment.pk %}" class="btn btn-primary">
-      <i class="fas fa-file-invoice"></i> Generate Receipt
-    </a>
-    <a href="{% url 'admin_panel:shipment_list' %}" class="btn btn-outline">
-      <i class="fas fa-arrow-left"></i> Back
-    </a>
+
+  <div class="rc-meta">
+    <span><b>No.</b> {% if r %}{{ r.receipt_number }}{% else %}{{ shipment.tracking_number }}{% endif %}</span>
+    <strong>{% if r %}INVOICE{% else %}SHIPMENT{% endif %}</strong>
+    <span><b>Date:</b> {{ shipment.created_at|date:"d/m/y" }}</span>
   </div>
+
+  <div class="rc-people">
+    <div class="rc-box">
+      <h4>SENDER DETAILS</h4>
+      <p><b>Name:</b> {{ shipment.sender_name }}</p>
+      <p><b>Address:</b> {{ shipment.sender_address }}</p>
+      <p><b>Tel:</b> {{ shipment.sender_phone|tel_link:"" }}</p>
+    </div>
+    <div class="rc-box">
+      <h4>RECEIVER DETAILS</h4>
+      <p><b>Name:</b> {{ shipment.recipient_name }}</p>
+      <p><b>Address:</b> {{ shipment.recipient_address }}{% if shipment.recipient_city %}, {{ shipment.recipient_city }}{% endif %}</p>
+      <p><b>Tel:</b> {{ shipment.recipient_phone|tel_link:"" }}</p>
+    </div>
+  </div>
+
+  <table class="rc-grid rp-table">
+    <colgroup><col style="width:46%"><col style="width:18%"><col></colgroup>
+    <tr class="navy"><th>DESCRIPTION</th><th>QTY</th><th>REMARKS</th></tr>
+    {% for it in shipment.items.all %}
+    <tr><td>{{ it.description }}</td><td>{{ it.quantity }}</td>{% if forloop.first %}<td rowspan="{{ forloop.revcounter }}">{{ shipment.remarks|linebreaksbr }}</td>{% endif %}</tr>
+    {% empty %}
+    <tr><td>{{ shipment.description }}</td><td>{{ shipment.quantity }}</td><td>{{ shipment.remarks|linebreaksbr }}</td></tr>
+    {% endfor %}
+    <tr class="navy"><td>TOTAL ITEMS</td><td>{{ shipment.quantity }}</td><td></td></tr>
+  </table>
+
+  {% if r %}
+  <table class="rc-grid rc-money rp-table">
+    <tr><th>AMOUNT PAID</th><th>AMOUNT OWED</th><th>TOTAL</th></tr>
+    <tr><td>{{ r.currency_symbol }}{{ r.amount_paid }}</td><td style="color:{% if r.amount_owed > 0 %}#991b1b{% else %}#14532d{% endif %}">{{ r.currency_symbol }}{{ r.amount_owed }}</td><td>{{ r.currency_symbol }}{{ r.total_amount }}</td></tr>
+  </table>
+  {% endif %}
+
+  <form method="post" action="{% url 'admin_panel:shipment_set_status' shipment.pk %}" class="rc-status">
+    {% csrf_token %}
+    <b>Status</b>
+    <select name="status" aria-label="Change status" onchange="this.form.submit()">
+      {% for value, label in statuses %}<option value="{{ value }}" {% if shipment.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+
+  <details>
+    <summary>Status history</summary>
+    {% for u in updates %}
+    <p><b>{{ u.get_status_display }}</b> &middot; {{ u.created_at|date:"d M Y, H:i" }}{% if u.note %}<br>{{ u.note }}{% endif %}</p>
+    {% empty %}
+    <p>No status updates yet.</p>
+    {% endfor %}
+  </details>
+
+  <details>
+    <summary>Other information</summary>
+    <p><b>Reference:</b> {{ shipment.tracking_number }}</p>
+    <p><b>Weight:</b> {% if shipment.weight_kg %}{{ shipment.weight_kg }} kg{% else %}Not specified{% endif %}</p>
+    <p><b>Filed by:</b> {% if shipment.created_by %}{{ shipment.created_by.get_full_name|default:shipment.created_by.username }}{% else %}-{% endif %}</p>
+    {% if shipment.special_instructions %}<p><b>Special instructions:</b> {{ shipment.special_instructions|linebreaksbr }}</p>{% endif %}
+    {% if shipment.admin_notes %}<p><b>Admin notes:</b> {{ shipment.admin_notes }}</p>{% endif %}
+  </details>
 </div>
+
+<div class="rc-actions">
+  <a href="{% url 'admin_panel:shipment_edit' shipment.pk %}">Edit</a>
+  {% if r %}
+  <a href="{% url 'pdf_viewer' %}?f={{ r.pdf_path }}">View receipt</a>
+  <a class="green" href="{% url 'admin_panel:shipment_detail' shipment.pk %}?share=1">Send to client</a>
+  {% else %}
+  <a class="gold" href="{% url 'admin_panel:receipt_generate' shipment.pk %}">Generate receipt</a>
+  {% endif %}
+</div>
+{% endwith %}
 
 {% if request.GET.created and receipts or request.GET.share and receipts %}
 <style>
@@ -342,9 +155,7 @@
           <div id="sendToLabel" style="font-size:0.8rem; color:#475569;"></div>
         </div>
         <input type="tel" id="clientPhoneInput" placeholder="e.g. 233541234567" style="flex:1 1 100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:0.88rem;">
-        <button type="button" id="sendPdfBtn" data-pdf="{{ r.pdf_path }}" data-ref="{{ shipment.tracking_number }}" data-name="{{ shipment.sender_name }}" data-rno="{{ r.receipt_number }}" data-items="{{ shipment.description }}" data-sname="{{ shipment.sender_name }}" data-sphone="{{ shipment.sender_phone }}" data-rname="{{ shipment.recipient_name }}" data-rphone="{{ shipment.recipient_phone }}" data-link="{% public_url r.share_path %}" data-swa="{{ shipment.sender_whatsapp|yesno:'yes,no,unknown' }}" data-rwa="{{ shipment.recipient_whatsapp|yesno:'yes,no,unknown' }}" data-status-url="{% url 'admin_panel:whatsapp_status' shipment.pk %}" data-csrf="{{ csrf_token }}" onclick="sendReceiptPdf(this)" style="flex:1 1 calc(50% - 4px); background:#25d366; color:#ffffff; border:none; padding:12px 10px; border-radius:8px; font-weight:700; cursor:pointer;">Send PDF on WhatsApp</button>
-        <button type="button" id="sendChatBtn" onclick="sendChatLink()" style="flex:1 1 calc(50% - 4px); background:#ffffff; color:#0b7d6e; border:1.5px solid #25d366; padding:12px 10px; border-radius:8px; font-weight:700; cursor:pointer;">Open chat + link</button>
-        <div id="waNote" style="flex:1 1 100%; font-size:0.78rem; color:#64748b;">PDF: your phone's share menu opens - choose WhatsApp, then the person's chat. Open chat + link: goes straight to their chat with the message and a link to the receipt.</div>
+        <button type="button" id="sendPdfBtn" data-pdf="{{ r.pdf_path }}" data-ref="{{ shipment.tracking_number }}" data-name="{{ shipment.sender_name }}" data-rno="{{ r.receipt_number }}" data-items="{{ shipment.description }}" data-sname="{{ shipment.sender_name }}" data-sphone="{{ shipment.sender_phone }}" data-rname="{{ shipment.recipient_name }}" data-rphone="{{ shipment.recipient_phone }}" data-link="{% public_url r.share_path %}" data-swa="{{ shipment.sender_whatsapp|yesno:'yes,no,unknown' }}" data-rwa="{{ shipment.recipient_whatsapp|yesno:'yes,no,unknown' }}" data-status-url="{% url 'admin_panel:whatsapp_status' shipment.pk %}" data-csrf="{{ csrf_token }}" onclick="sendReceiptPdf(this)" style="flex:1 1 calc(50% - 4px); background:#25d366; color:#ffffff; border:none; padding:12px 10px; border-radius:8px; font-weight:700; cursor:pointer;">Open WhatsApp chat</button>
         <div id="waCheck" style="display:none; flex:1 1 100%; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px; font-size:0.82rem; color:#14532d;">Did it go through?<div style="display:flex; gap:8px; margin-top:8px;"><button type="button" onclick="markWhatsApp('yes')" style="flex:1; padding:9px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-weight:700; cursor:pointer;">Yes, it worked</button><button type="button" onclick="markWhatsApp('no')" style="flex:1; padding:9px; border:none; border-radius:8px; background:#991b1b; color:#fff; font-weight:700; cursor:pointer;">Not on WhatsApp</button></div></div>
 <script>
 var bsaWho = 'sender';
@@ -383,7 +194,7 @@ function bsaRefresh() {
   if (st === 'no') text += ' - NOT on WhatsApp, will send by SMS';
   var label = document.getElementById('sendToLabel');
   if (label) label.textContent = text;
-  b.textContent = st === 'no' ? 'Send by SMS' : 'Send PDF on WhatsApp';
+  b.textContent = st === 'no' ? 'Send by SMS' : 'Open WhatsApp chat';
   b.style.background = st === 'no' ? '#475569' : '#25d366';
   var chat = document.getElementById('sendChatBtn');
   if (chat) chat.style.display = st === 'no' ? 'none' : '';
@@ -424,7 +235,14 @@ function markWhatsApp(value) {
     })
     .catch(function () { alert('Could not save that. Please try again.'); });
 }
-document.addEventListener('DOMContentLoaded', function () { pickReceiptTarget('sender'); bsaPrefetch(); });
+document.addEventListener('DOMContentLoaded', function () { pickReceiptTarget('sender');
+  if (/[?&]share=1/.test(location.search)) {
+    var row = document.getElementById('sendClientRow');
+    row.style.display = 'flex';
+    row.previousElementSibling.style.display = 'none';
+    Array.prototype.forEach.call(row.parentNode.children, function (el) { if (el.tagName === 'A') el.style.display = 'none'; });
+  }
+});
 </script>
 <script>
 function bsaMessage(d, withLink) {
@@ -450,14 +268,6 @@ function sendReceiptPdf(btn) {
   var n = bsaNumber();
   if (!n) { alert('Type the phone number first.'); return; }
   if (bsaState(btn, bsaWho) === 'no') { bsaSms(btn, n); return; }
-  if (bsaFilePending) { alert('Getting the PDF ready... tap again in a second.'); return; }
-  if (bsaFile && navigator.canShare && navigator.canShare({ files: [bsaFile] })) {
-    navigator.share({ files: [bsaFile], text: bsaMessage(btn.dataset, false), title: 'BSA Receipt' })
-      .then(bsaShowCheck)
-      .catch(function (e) { if (!e || e.name !== 'AbortError') sendChatLink(); });
-    return;
-  }
-  alert('This device cannot attach the PDF from here, so the chat will open with a link to the receipt instead.');
   sendChatLink();
 }
 function sendChatLink() {
@@ -485,230 +295,5 @@ function sendChatLink() {
   </div>
 </div>
 {% endif %}
-
-<div class="detail-layout-grid">
-
-  <!-- Main Left Column -->
-  <div>
-
-    <!-- Shipment Info -->
-    <div class="ui-card">
-      <div class="ui-card-header">
-        <h3><i class="fas fa-box"></i> Shipment Information</h3>
-        <span class="badge badge-{{ shipment.status }}">{{ shipment.get_status_display }}</span>
-      </div>
-        <form method="post" action="{% url 'admin_panel:shipment_set_status' shipment.pk %}" style="padding:14px 16px; background:#fff8e8;">
-          {% csrf_token %}
-          <label style="display:block; font-weight:700; color:#0b1f4d; margin-bottom:6px;">Change status</label>
-          <select name="status" onchange="this.form.submit()" style="width:100%; padding:12px; border:2px solid #d99a1b; border-radius:10px; font-size:16px;">
-            {% for value, label in statuses %}<option value="{{ value }}" {% if shipment.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-          </select>
-        </form>
-      <div class="ui-card-body">
-        <div class="detail-grid">
-          <div class="detail-item">
-            <label>Reference No.</label>
-            <span><span class="tracking-chip">{{ shipment.tracking_number }}</span></span>
-          </div>
-          <div class="detail-item">
-            <label>Shipping Type</label>
-            <span>{{ shipment.shipping_type|default:shipment.description|default:"—" }}</span>
-          </div>
-          <div class="detail-item">
-            <label>Weight</label>
-            <span>{% if shipment.weight_kg %}{{ shipment.weight_kg }} kg{% else %}Not specified{% endif %}</span>
-          </div>
-          <div class="detail-item">
-            <label>Filed By</label>
-            <span>{% if shipment.created_by %}{{ shipment.created_by.get_full_name|default:shipment.created_by.username }}{% else %}—{% endif %}</span>
-          </div>
-          <div class="detail-item" style="grid-column: 1 / -1;">
-            <label>Description</label>
-            <span>{{ shipment.description|default:"—" }}</span>
-          </div>
-          {# tidy-instructions #}
-          <div class="detail-item" style="grid-column: 1 / -1;">
-            <label>Remarks (printed on receipt)</label>
-            <span>{{ shipment.remarks|default:"—"|linebreaksbr }}</span>
-          </div>
-          <div class="detail-item" style="grid-column: 1 / -1;">
-            <label>Special Instructions</label>
-            <span>{{ shipment.special_instructions|default:"—"|linebreaksbr }}</span>
-          </div>
-          <div class="detail-item" style="grid-column: 1 / -1;">
-            <label>Admin Notes</label>
-            <span>{{ shipment.admin_notes|default:"—" }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Recipient -->
-    <div class="ui-card">
-      <div class="ui-card-header">
-        <h3><i class="fas fa-user"></i> Recipient (Ghana)</h3>
-      </div>
-      <div class="ui-card-body">
-        <div class="detail-grid">
-          <div class="detail-item">
-            <label>Name</label>
-            <span>{{ shipment.recipient_name }}</span>
-          </div>
-          <div class="detail-item">
-            <label>Phone</label>
-            <span>{{ shipment.recipient_phone|tel_link:"—" }}</span>
-          </div>
-          <div class="detail-item" style="grid-column: 1 / -1;">
-            <label>Delivery Address</label>
-            <span>{{ shipment.recipient_address|default:"—" }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Sender -->
-    <div class="ui-card">
-      <div class="ui-card-header">
-        <h3><i class="fas fa-paper-plane"></i> Sender (UK)</h3>
-      </div>
-      <div class="ui-card-body">
-        <div class="detail-grid">
-          <div class="detail-item">
-            <label>Name</label>
-            <span>{{ shipment.sender_name }}</span>
-          </div>
-          <div class="detail-item">
-            <label>Phone</label>
-            <span>{{ shipment.sender_phone|tel_link:"—" }}</span>
-          </div>
-          <div class="detail-item" style="grid-column: 1 / -1;">
-            <label>Address</label>
-            <span>{{ shipment.sender_address|default:"—" }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Receipts -->
-    <div class="ui-card">
-      <div class="ui-card-header">
-        <h3><i class="fas fa-file-invoice-dollar"></i> Receipts</h3>
-        <a href="{% url 'admin_panel:receipt_generate' shipment.pk %}" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.78rem;">
-          <i class="fas fa-plus"></i> New Receipt
-        </a>
-      </div>
-      <div class="ui-card-body">
-        {% if receipts %}
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            {% for receipt in receipts %}
-            <div class="receipt-row">
-              <div>
-                <div style="font-weight: 700; font-size: 0.875rem; color: var(--text-main);">
-                  {{ receipt.receipt_number }}
-                </div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
-                  {{ receipt.created_at|date:"d M Y" }} &bull; {{ receipt.get_status_display }}
-                </div>
-              </div>
-              <div style="display: flex; align-items: center; gap: 16px;">
-                <div style="text-align: right; font-size: 0.825rem;">
-                  <div>Paid: <strong>{{ receipt.currency_symbol }}{{ receipt.amount_paid }}</strong></div>
-                  <div style="color: {% if receipt.amount_owed > 0 %}#dc2626{% else %}#16a34a{% endif %};">
-                    Owed: <strong>{{ receipt.currency_symbol }}{{ receipt.amount_owed }}</strong>
-                  </div>
-                </div>
-                {% if receipt.pdf_file %}
-                <a href="{{ receipt.pdf_path }}" target="_blank" class="btn" style="padding: 5px 10px; font-size: 0.78rem; background: var(--navy-primary); color: #ffffff; border: none;">
-                  <i class="fas fa-print"></i> Print
-                </a>
-                {% else %}
-                <span style="font-size: 0.75rem; color: var(--text-muted);">PDF unavailable</span>
-                {% endif %}
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <div class="empty-state">
-            <i class="fas fa-file-invoice"></i>
-            <p>No receipts generated for this shipment yet.</p>
-          </div>
-        {% endif %}
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Sidebar Right Column -->
-  <div>
-
-    <!-- Status Timeline -->
-    <div class="ui-card">
-      <div class="ui-card-header">
-        <h3><i class="fas fa-history"></i> Status Timeline</h3>
-      </div>
-      <div class="ui-card-body">
-        {% if updates %}
-          <div class="timeline">
-            <div class="timeline-line"></div>
-            {% for u in updates %}
-            <div class="timeline-node {% if forloop.first %}latest{% endif %}">
-              <div class="timeline-dot"></div>
-              <div style="font-size: 0.725rem; color: var(--text-muted); font-weight: 500;">
-                {{ u.created_at|date:"d M Y, H:i" }}
-              </div>
-              <div style="font-weight: 700; font-size: 0.875rem; color: var(--text-main); margin-top: 1px;">
-                {{ u.get_status_display }}
-              </div>
-              {% if u.note %}
-                <div style="font-size: 0.8rem; color: var(--text-label); margin-top: 3px; line-height: 1.3;">
-                  {{ u.note }}
-                </div>
-              {% endif %}
-              {% if u.updated_by %}
-                <div style="font-size: 0.725rem; color: var(--text-muted); margin-top: 3px;">
-                  by {{ u.updated_by.get_full_name|default:u.updated_by.username }}
-                </div>
-              {% endif %}
-            </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <div class="empty-state">
-            <i class="fas fa-history"></i>
-            <p>No status updates yet.</p>
-          </div>
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- Quick Actions -->
-    <div class="ui-card">
-      <div class="ui-card-header">
-        <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
-      </div>
-      <div class="ui-card-body" style="display: flex; flex-direction: column; gap: 10px;">
-        {% if shipment.recipient_phone %}
-        <a href="https://wa.me/{{ shipment.recipient_phone|cut:' '|cut:'+'|cut:'-' }}" target="_blank" class="btn btn-whatsapp" style="justify-content: center;">
-          <i class="fab fa-whatsapp"></i> WhatsApp Client
-        </a>
-        {% endif %}
-        {% if shipment.sender_email %}
-        <a href="mailto:{{ shipment.sender_email }}" class="btn" style="justify-content: center; background: var(--navy-primary); color: #ffffff; border: none;">
-          <i class="fas fa-envelope"></i> Email Sender
-        </a>
-        {% endif %}
-        <a href="{% url 'admin_panel:receipt_generate' shipment.pk %}" class="btn btn-primary" style="justify-content: center;">
-          <i class="fas fa-file-pdf"></i> Generate Receipt
-        </a>
-        <a href="{% url 'admin_panel:shipment_edit' shipment.pk %}" class="btn btn-gold" style="justify-content: center;">
-          <i class="fas fa-edit"></i> Edit Shipment
-        </a>
-      </div>
-    </div>
-
-  </div>
-
-</div>
 
 {% endblock %}
