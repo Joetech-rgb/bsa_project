@@ -140,6 +140,7 @@ def _header(styles):
         Paragraph('+233242928912', styles['BSABody']),
         Paragraph('+233240712503', styles['BSABody']),
         Paragraph('Offankor Barrier, Accra, Ghana', styles['BSABody']),
+        Paragraph('Offankor Barrier, Accra, Ghana', styles['BSABody']),
     ]
 
     header_table = Table(
