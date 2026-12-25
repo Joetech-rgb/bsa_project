@@ -731,7 +731,7 @@
               <span class="sidebar-badge">{{ agent_pending_receipts }}</span>
             {% endif %}
           </a>
-          <a href="{% url 'warehouse:receipt_manifest' %}" class="sidebar-link {% if 'manifest' in request.resolver_match.url_name %}active{% endif %}" style="justify-content: space-between;"><i class="fas fa-layer-group"></i> Manifest</a>
+          <a href="{% url 'warehouse:receipt_manifest' %}" class="sidebar-link {% if 'manifest' in request.resolver_match.url_name %}active{% endif %}" style="justify-content: space-between;"><i class="fas fa-layer-group"></i> Manifest{% if manifest_ready %} <span style="background:#dc2626;color:#fff;border-radius:50px;padding:1px 7px;font-size:.7rem;font-weight:800;">{{ manifest_ready }}</span>{% endif %}</a>
         </li>
       </ul>
     </div>
@@ -803,7 +803,7 @@
     <svg viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 3v18l3-2 3 2 3-2 3 2 3-2 3 2V3l-3 2-3-2-3 2-3-2-3 2-3-2z"/></svg><span>Receipts</span>
     {% if agent_pending_receipts %}<span class="bsa-tab-badge">{{ agent_pending_receipts }}</span>{% endif %}
   </a>
-          <a href="{% url 'warehouse:receipt_manifest' %}" class="bsa-tab {% if 'manifest' in request.resolver_match.url_name %}active{% endif %}"><i class="fas fa-layer-group"></i> Manifest</a>
+          <a href="{% url 'warehouse:receipt_manifest' %}" class="bsa-tab {% if 'manifest' in request.resolver_match.url_name %}active{% endif %}"><i class="fas fa-layer-group"></i> Manifest{% if manifest_ready %} <span style="background:#dc2626;color:#fff;border-radius:50px;padding:1px 7px;font-size:.7rem;font-weight:800;">{{ manifest_ready }}</span>{% endif %}</a>
   <button type="button" class="bsa-tab" onclick="document.getElementById('sidebarToggleMobile').click()" aria-label="Open menu">
     <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg><span>Menu</span>
   </button>

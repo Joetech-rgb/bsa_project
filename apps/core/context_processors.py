@@ -40,3 +40,14 @@ def notifications(request):
 def active_nav(request):
     """Tells templates which nav item to highlight."""
     return {'current_path': request.path}
+
+
+def manifest_badge(request):
+    u = getattr(request, 'user', None)
+    if not (u and u.is_authenticated):
+        return {}
+    from apps.shipments.models import Receipt, ReceiptManifest
+    out = {'manifest_total': ReceiptManifest.objects.count()}
+    if getattr(u, 'role', '') in ('admin', 'warehouse'):
+        out['manifest_ready'] = Receipt.objects.filter(status='approved', manifests__isnull=True).count()
+    return out

@@ -334,7 +334,7 @@ def receipt_manifest(request):
 
     return render(request, 'warehouse/receipt_manifest.html', {
         'manifests': manifests, 'pending': pending, 'pending_total': pending_total,
-        'money': money, 'created': created, 'today': _local_date(timezone.now()),
+        'money': money, 'created': created, 'awaiting': Receipt.objects.filter(status='pending').count(), 'today': _local_date(timezone.now()),
     })
 
 

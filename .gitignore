@@ -99,3 +99,17 @@ check_reset.py
 finalize.py
 tighten.py
 verify_*.py
+
+wipe_test_data.py
+list_data.py
+add_reset.py
+scroll_*.py
+audit_*.py
+signup_old_backup.txt
+_button_audit*.txt
+_debug_*.txt
+overview.txt
+structure.txt
+contributors.txt
+*_dump.txt
+_old_scripts/

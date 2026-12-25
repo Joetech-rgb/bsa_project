@@ -80,6 +80,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'apps.agents.context_processors.agent_pending_receipts',
                 'apps.core.context_processors.bsa_settings',
+                'apps.core.context_processors.manifest_badge',
                 'apps.core.context_processors.notifications',
                 'apps.core.context_processors.active_nav',
             ],
@@ -194,7 +195,8 @@ CACHES = {
 BSA_WHATSAPP_NUMBER = env('BSA_WHATSAPP_NUMBER', default='447000000000')
 BSA_EMAIL = env('BSA_EMAIL', default='info@bsadoortodoor.com')
 BSA_UK_ADDRESS = env('BSA_UK_ADDRESS', default='BSA Door to Door, London, UK')
-BSA_GHANA_PHONE = env('BSA_GHANA_PHONE', default='+2330000000000')
+BSA_GHANA_PHONE = env('BSA_GHANA_PHONE', default='+233 24 017 8863')
+BSA_GHANA_ADDRESS = env('BSA_GHANA_ADDRESS', default='Offankor Barrier, Accra, Ghana')
 BSA_COMPANY_NAME = env('BSA_COMPANY_NAME', default='BSA Door to Door')
 BSA_TRACKING_PREFIX = 'BSA'
 

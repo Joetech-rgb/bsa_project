@@ -10,5 +10,7 @@ urlpatterns = [
     path('shipments/<int:pk>/edit/', views.shipment_edit, name='shipment_edit'),
     path('shipments/<int:pk>/update-status/', views.update_status, name='update_status'),
     path('receipts/', views.receipt_list, name='receipt_list'),
+    path('manifests/', views.manifest_list, name='manifest_list'),
+    path('manifests/<int:pk>/pdf/', views.manifest_file, name='manifest_file'),
     path('profile/', views.profile, name='profile'),
 ]

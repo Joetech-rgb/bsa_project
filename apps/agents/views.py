@@ -194,3 +194,41 @@ def receipt_list(request):
         'selected_status': status,
         'status_choices': Receipt.ReceiptStatus.choices,
     })
+
+
+# --- MANIFESTS (view only) ---
+from django.shortcuts import render as _render, get_object_or_404 as _get404
+from django.http import HttpResponse as _HttpResponse
+from apps.accounts.decorators import agent_required as _agent_required
+
+
+@_agent_required
+def manifest_list(request):
+    from apps.shipments.models import ReceiptManifest
+    manifests = list(ReceiptManifest.objects.select_related('created_by')[:100])
+    return _render(request, 'agents/manifest_list.html', {
+        'manifests': manifests, 'manifest_total': ReceiptManifest.objects.count(),
+    })
+
+
+@_agent_required
+def manifest_file(request, pk):
+    from apps.shipments.models import ReceiptManifest
+    from apps.core.utils.receipt import generate_receipts_combined_pdf
+    manifest = _get404(ReceiptManifest, pk=pk)
+    data = None
+    if manifest.pdf_file:
+        try:
+            manifest.pdf_file.open('rb')
+            data = manifest.pdf_file.read()
+            manifest.pdf_file.close()
+        except Exception:
+            data = None
+    if data is None:
+        data = generate_receipts_combined_pdf(
+            list(manifest.receipts.select_related('shipment').order_by('pk'))).read()
+    response = _HttpResponse(data, content_type='application/pdf')
+    kind = 'attachment' if request.GET.get('download') == '1' else 'inline'
+    response['Content-Disposition'] = f'{kind}; filename="BSA_Manifest_{manifest.pk:04d}.pdf"'
+    response['Cache-Control'] = 'private, no-store'
+    return response

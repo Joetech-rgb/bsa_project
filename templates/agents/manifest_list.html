@@ -1,0 +1,52 @@
+{% extends 'agents/base_agent.html' %}
+{% load static %}
+{% block title %}Manifests - BSA{% endblock %}
+{% block page_title %}Manifests{% endblock %}
+{% block content %}
+<style>
+  .ag-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:12px}
+  .ag-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;border-radius:10px;font-weight:700;font-size:.85rem;text-decoration:none;border:none;cursor:pointer;width:100%;box-sizing:border-box;background:#f1f5f9;color:#0b1f4d}
+  .ag-btn.wa{background:#25d366;color:#fff}
+  .ag-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+  .ag-sel{width:100%;box-sizing:border-box;padding:11px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.9rem}
+</style>
+<div class="ag-card"><div style="font-size:2rem;font-weight:800;color:#0b1f4d;">{{ manifest_total }}</div><div style="font-size:.75rem;font-weight:700;text-transform:uppercase;color:#64748b;">Manifests created</div></div>
+{% if manifests %}
+<div class="ag-card">
+  <strong style="color:#0b1f4d;">Share a manifest</strong>
+  <select id="agPick" class="ag-sel" style="margin-top:8px;">
+    {% for m in manifests %}<option value="{% url 'agents:manifest_file' m.pk %}" data-n="{{ m.pk }}" data-c="{{ m.receipt_count }}">Manifest {{ m.pk }} - {{ m.created_at|date:"d M Y" }} ({{ m.receipt_count }} receipts)</option>{% endfor %}
+  </select>
+  <div class="ag-grid" style="grid-template-columns:2fr 1fr;">
+    <button type="button" id="agShare" class="ag-btn wa" data-share-pdf="" data-share-name="" data-share-text=""><i class="fab fa-whatsapp"></i> Share PDF</button>
+    <a id="agOpen" class="ag-btn" href="#" target="_blank" rel="noopener">Open</a>
+  </div>
+</div>
+{% for m in manifests %}
+<div class="ag-card">
+  <div style="display:flex;justify-content:space-between;"><strong style="color:#0b1f4d;">Manifest {{ m.pk }}</strong><span style="font-size:.8rem;color:#64748b;">{{ m.receipt_count }} receipt{{ m.receipt_count|pluralize }}</span></div>
+  <div style="font-size:.82rem;color:#475569;margin-top:4px;">{{ m.created_at|date:"d M Y" }} at {{ m.created_at|date:"H:i" }}</div>
+  <div class="ag-grid" style="grid-template-columns:1fr 1fr;">
+    <a class="ag-btn" href="{% url 'agents:manifest_file' m.pk %}" target="_blank" rel="noopener">Open</a>
+    <a class="ag-btn" href="{% url 'agents:manifest_file' m.pk %}?download=1">Download</a>
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="ag-card" style="text-align:center;color:#64748b;">No manifests yet.</div>
+{% endif %}
+<script src="{% static 'js/share_receipt.js' %}"></script>
+<script>
+(function () {
+  var p = document.getElementById('agPick'); if (!p) return;
+  function sync() {
+    var o = p.options[p.selectedIndex], b = document.getElementById('agShare');
+    b.setAttribute('data-share-pdf', o.value);
+    b.setAttribute('data-share-name', 'BSA_Manifest_' + o.dataset.n + '.pdf');
+    b.setAttribute('data-share-text', 'BSA Door to Door - Manifest ' + o.dataset.n + ' (' + o.dataset.c + ' receipts)');
+    document.getElementById('agOpen').href = o.value;
+  }
+  p.addEventListener('change', sync); sync();
+})();
+</script>
+{% endblock %}
