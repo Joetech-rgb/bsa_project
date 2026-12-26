@@ -115,7 +115,7 @@
   <div class="rp-list" style="display:grid;">
     {% for m in manifests %}
     <div class="rp-card">
-      <div class="rp-top"><strong>Manifest {{ m.pk }}</strong><a href="{% url 'admin_panel:receipt_manifest_file' m.pk %}" target="_blank" rel="noopener">Open</a> <a href="{% url 'manifest_detail' m.pk %}">Checklist</a></div>
+      <div class="rp-top"><strong>Manifest {{ m.pk }}</strong><a href="{% url 'pdf_viewer' %}?f={% url 'admin_panel:receipt_manifest_file' m.pk %}">Open</a> <a href="{% url 'manifest_detail' m.pk %}">Checklist</a></div>
       <div class="rp-line">Created {{ m.created_at|date:"d M Y" }} at {{ m.created_at|date:"H:i" }}{% if m.created_by %} by {{ m.created_by.get_full_name|default:m.created_by.username }}{% endif %}</div>
       <div class="rp-per-stats"><span><b>{{ m.receipt_count }}</b> receipt{{ m.receipt_count|pluralize }}</span></div>
     </div>

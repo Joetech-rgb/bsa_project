@@ -385,6 +385,11 @@ class Receipt(models.Model):
         self.approved_at = timezone.now()
         self.save(update_fields=['status', 'approved_by', 'approved_at'])
         logger.info(f'Receipt {self.pk} for {self.shipment.tracking_number} approved by {user.username}')
+        try:
+            from apps.shipments.manifests import add_to_daily_manifest
+            add_to_daily_manifest(self)
+        except Exception:
+            logger.exception('Could not add receipt %s to the daily manifest', self.pk)
 
     @property
     def status_color(self):

@@ -756,6 +756,12 @@
           </a>
         </li>
 <li>
+          <a href="{% url 'manifest_list' %}" class="sidebar-link {% if 'manifest' in request.resolver_match.url_name %}active{% endif %}">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg>
+            <span>Manifests</span>
+          </a>
+        </li>
+{% if user.is_admin_user %}<li>
           <a href="{% url 'admin_panel:reports' %}" class="sidebar-link {% if 'report' in request.resolver_match.url_name %}active{% endif %}" style="justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 14px;">
               <svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 3v18l3-2 3 2 3-2 3 2 3-2 3 2V3l-3 2-3-2-3 2-3-2-3 2-3-2z"/></svg>
@@ -765,7 +771,7 @@
               <span class="sidebar-badge">{{ pending_reports }}</span>
             {% endif %}
           </a>
-        </li>
+        </li>{% endif %}
       </ul>
     </div>
   </div>
@@ -833,9 +839,9 @@
     <svg viewBox="0 0 24 24"><path d="M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 3v18l3-2 3 2 3-2 3 2 3-2 3 2V3l-3 2-3-2-3 2-3-2-3 2-3-2z"/></svg><span>Receipts</span>
     {% if pending_receipts %}<span class="bsa-tab-badge">{{ pending_receipts }}</span>{% endif %}
   </a>
-  <a href="{% url 'admin_panel:reports' %}" class="bsa-tab {% if 'report' in request.resolver_match.url_name %}active{% endif %}">
+  {% if user.is_admin_user %}<a href="{% url 'admin_panel:reports' %}" class="bsa-tab {% if 'report' in request.resolver_match.url_name %}active{% endif %}">
     <svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg><span>Reports</span>
-  </a>
+  </a>{% endif %}
   <button type="button" class="bsa-tab" onclick="document.getElementById('sidebarToggleMobile').click()" aria-label="Open menu">
     <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg><span>Menu</span>
   </button>

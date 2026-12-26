@@ -464,7 +464,7 @@ def worker_reset_password(request, pk):
 
 # --- REPORTS -------------------------------------------------
 
-@receipt_permission_required
+@admin_required
 def reports(request):
     """
     Shipments received + receipts generated for any period, grouped by day or
@@ -656,6 +656,12 @@ def reports(request):
         ReceiptManifest.objects.select_related('created_by')
         .filter(created_at__date__gte=d_from, created_at__date__lte=d_to).order_by('created_at')
     )
+    from apps.core.receipt_views import _manifest_rows
+    for _m in manifests:
+        _rows = _manifest_rows(_m)
+        _m.total = len(_rows)
+        _m.done = sum(1 for _r, _s in _rows if _s.status == 'delivered')
+        _m.pending = _m.total - _m.done
     unmanifested = Receipt.objects.filter(status='approved', manifests__isnull=True).count()
 
     return render(request, 'admin_panel/reports.html', {
@@ -853,5 +859,5 @@ def manifest_share_info(request):
         'all': [{'id': x.pk, 'label': 'Manifest %d - %s' % (x.pk, timezone.localtime(x.created_at).strftime('%d %b'))} for x in ReceiptManifest.objects.order_by('-pk')], 'count': m.receipt_count,
         'print_url': reverse('admin_panel:receipt_manifest_file', args=[m.pk]),
         'share_url': request.build_absolute_uri(reverse('manifest_shared', args=[token])),
-        'people': [{'name': u.get_full_name() or u.username, 'phone': str(u.phone)} for u in people if u.phone],
+        'people': [{'name': u.get_full_name() or u.username, 'phone': str(u.phone), 'role': u.get_role_display()} for u in people if u.phone],
     })

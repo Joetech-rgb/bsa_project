@@ -3,18 +3,24 @@
 {% block page_title %}Manifest {{ m.pk }}{% endblock %}
 {% block content %}
 <a href="{% url 'manifest_list' %}" style="color:#0b1f4d; font-weight:700; text-decoration:none;">&lsaquo; All manifests</a>
-<div style="display:flex; justify-content:space-between; margin:14px 0; color:#0b1f4d;">
-  <b>{{ done }} of {{ total }} collected</b>
+<div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px; color:#0b1f4d;">
+  <b>{{ done }} of {{ total }} collected{% if total and done == total %} <span style="color:#16a34a;">&#10003; Cleared</span>{% endif %}</b>
   <a href="{% url 'pdf_viewer' %}?f={% url 'manifest_staff_pdf' m.pk %}" style="color:#0b1f4d; font-weight:700;">View PDF</a>
 </div>
+<div style="height:8px; background:#fee2e2; border-radius:99px; overflow:hidden; margin-bottom:6px;">
+  <div style="height:100%; width:{% if total %}{% widthratio done total 100 %}{% else %}0{% endif %}%; background:#16a34a;"></div>
+</div>
 {% for rec, s in rows %}
-<form method="post" action="{% url 'manifest_tick' m.pk %}" id="s{{ s.pk }}" style="padding:14px 0; border-bottom:1px solid #e2e8f0;">
+<form method="post" action="{% url 'manifest_tick' m.pk %}" id="s{{ s.pk }}" style="padding:14px 0 14px 12px; border-bottom:1px solid #e2e8f0; border-left:5px solid {% if s.status == 'delivered' %}#16a34a{% else %}#dc2626{% endif %}; margin-top:8px;">
   {% csrf_token %}
   <input type="hidden" name="shipment" value="{{ s.pk }}">
   <label style="display:flex; gap:14px; align-items:center; cursor:pointer;">
     <input type="checkbox" name="collected" value="1" {% if s.status == 'delivered' %}checked{% endif %} onchange="if (confirm(this.checked ? 'Mark as collected?' : 'Remove the tick?')) this.form.submit(); else this.checked = !this.checked;" style="width:26px; height:26px; flex:none; accent-color:#1faf54;">
-    <span style="color:#0b1f4d;"><b>{{ s.recipient_name }}</b> &middot; {{ s.recipient_phone }}<br><small>{{ s.tracking_number }} &middot; Receipt {{ rec.receipt_number }} &middot; {{ s.quantity }} item{{ s.quantity|pluralize }}<br>{{ s.description }}</small></span>
+    <span style="color:#0b1f4d;"><b>{{ s.recipient_name }}</b> &middot; {{ s.recipient_phone }}<br><small>{{ s.tracking_number }} &middot; Receipt {{ rec.receipt_number }} &middot; {{ s.quantity }} item{{ s.quantity|pluralize }}<br>{{ s.description }}</small>
+    {% if s.status == 'delivered' %}<br><small style="color:#16a34a; font-weight:700;">&#10003; Collected{% if s.collected_update %} {{ s.collected_update.created_at|date:"d M, H:i" }}{% if s.collected_update.updated_by %} by {{ s.collected_update.updated_by.get_full_name|default:s.collected_update.updated_by.username }}{% endif %}{% endif %}</small>
+    {% else %}<br><small style="color:#dc2626; font-weight:700;">Not collected yet</small>{% endif %}</span>
   </label>
+  <a href="{% url 'pdf_viewer' %}?f=/receipts/{{ rec.pk }}/pdf/" style="display:inline-block; margin:8px 0 0 40px; color:#0b1f4d; font-weight:700; font-size:.85rem;">View receipt</a>
 </form>
 {% empty %}
 <p>No shipments in this manifest.</p>

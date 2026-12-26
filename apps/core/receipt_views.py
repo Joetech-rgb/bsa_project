@@ -105,6 +105,21 @@ def receipts_blocked(request, *args, **kwargs):
     """Direct /media/receipts/... access is never allowed."""
     raise Http404
 
+def _manifest_pdf_handle(m):
+    """Stored PDF if it exists, otherwise build it now from the receipts in the manifest."""
+    if m.pdf_file:
+        try:
+            return m.pdf_file.open('rb')
+        except (OSError, ValueError):
+            pass
+    from io import BytesIO
+    from apps.core.utils.receipt import generate_receipts_combined_pdf
+    receipts = list(m.receipts.select_related('shipment').order_by('pk'))
+    if not receipts:
+        raise Http404
+    return BytesIO(generate_receipts_combined_pdf(receipts).read())
+
+
 @never_cache
 def manifest_shared(request, token):
     from apps.shipments.models import ReceiptManifest
@@ -113,12 +128,7 @@ def manifest_shared(request, token):
     except signing.BadSignature:
         return HttpResponse('This manifest link is invalid or has expired.', status=410, content_type='text/plain')
     m = get_object_or_404(ReceiptManifest, pk=data.get('m'))
-    if not m.pdf_file:
-        raise Http404
-    try:
-        handle = m.pdf_file.open('rb')
-    except OSError:
-        raise Http404
+    handle = _manifest_pdf_handle(m)
     response = FileResponse(handle, content_type='application/pdf', filename='BSA_Manifest_%04d.pdf' % m.pk)
     response['Cache-Control'] = 'private, no-store'
     return response
@@ -164,6 +174,11 @@ def manifest_detail(request, pk):
     m = get_object_or_404(ReceiptManifest, pk=pk)
     rows = _manifest_rows(m)
     done = sum(1 for _, s in rows if s.status == 'delivered')
+    for _, s in rows:
+        s.collected_update = None
+        if s.status == 'delivered':
+            s.collected_update = (s.status_updates.filter(status='delivered')
+                                  .select_related('updated_by').order_by('-created_at').first())
     return render(request, 'manifest_detail.html', {'m': m, 'rows': rows, 'done': done, 'total': len(rows), 'base': _base_for(request.user)})
 
 
@@ -201,12 +216,7 @@ def manifest_staff_pdf(request, pk):
     if not _is_staff_member(request.user):
         raise PermissionDenied
     m = get_object_or_404(ReceiptManifest, pk=pk)
-    if not m.pdf_file:
-        raise Http404
-    try:
-        handle = m.pdf_file.open('rb')
-    except OSError:
-        raise Http404
+    handle = _manifest_pdf_handle(m)
     return FileResponse(handle, content_type='application/pdf', filename='BSA_Manifest_%04d.pdf' % m.pk)
 
 

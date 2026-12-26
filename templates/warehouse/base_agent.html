@@ -732,6 +732,7 @@
             {% endif %}
           </a>
           <a href="{% url 'warehouse:receipt_manifest' %}" class="sidebar-link {% if 'manifest' in request.resolver_match.url_name %}active{% endif %}" style="justify-content: space-between;"><i class="fas fa-layer-group"></i> Manifest{% if manifest_ready %} <span style="background:#dc2626;color:#fff;border-radius:50px;padding:1px 7px;font-size:.7rem;font-weight:800;">{{ manifest_ready }}</span>{% endif %}</a>
+          <a href="{% url 'manifest_list' %}" class="sidebar-link" style="justify-content: space-between;"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg><span>Manifest checklist</span></a>
         </li>
       </ul>
     </div>

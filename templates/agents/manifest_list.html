@@ -27,7 +27,7 @@
   <div style="display:flex;justify-content:space-between;"><strong style="color:#0b1f4d;">Manifest {{ m.pk }}</strong><span style="font-size:.8rem;color:#64748b;">{{ m.receipt_count }} receipt{{ m.receipt_count|pluralize }}</span></div>
   <div style="font-size:.82rem;color:#475569;margin-top:4px;">{{ m.created_at|date:"d M Y" }} at {{ m.created_at|date:"H:i" }}</div>
   <div class="ag-grid" style="grid-template-columns:1fr 1fr;">
-    <a class="ag-btn" href="{% url 'agents:manifest_file' m.pk %}" target="_blank" rel="noopener">Open</a>
+    <a class="ag-btn" href="{% url 'pdf_viewer' %}?f={% url 'agents:manifest_file' m.pk %}">Open</a>
     <a class="ag-btn" href="{% url 'agents:manifest_file' m.pk %}?download=1">Download</a>
   </div>
 </div>
@@ -44,7 +44,7 @@
     b.setAttribute('data-share-pdf', o.value);
     b.setAttribute('data-share-name', 'BSA_Manifest_' + o.dataset.n + '.pdf');
     b.setAttribute('data-share-text', 'BSA Door to Door - Manifest ' + o.dataset.n + ' (' + o.dataset.c + ' receipts)');
-    document.getElementById('agOpen').href = o.value;
+    document.getElementById('agOpen').href = '/view/?f=' + o.value;
   }
   p.addEventListener('change', sync); sync();
 })();

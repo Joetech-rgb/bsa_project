@@ -1,10 +1,23 @@
 {% extends base %}
-{% block title %}Arrived Manifests{% endblock %}
-{% block page_title %}Arrived Manifests{% endblock %}
+{% block title %}Manifests{% endblock %}
+{% block page_title %}Manifests{% endblock %}
 {% block content %}
+<p style="color:#64748b; font-size:.85rem; margin:0 0 6px;">Each day's receipts are filed into one manifest automatically. Open a manifest to tick shipments off as customers collect them.</p>
 {% for m in manifests %}
-<a href="{% url 'manifest_detail' m.pk %}" style="display:flex; justify-content:space-between; padding:16px 0; border-bottom:1px solid #e2e8f0; color:#0b1f4d; text-decoration:none;"><span><b>Manifest {{ m.pk }}</b><br><small>{{ m.created_at|date:"d M Y" }} &middot; {{ m.done }} of {{ m.total }} collected</small></span><span>&rsaquo;</span></a>
+<div style="display:flex; align-items:center; gap:12px; padding:16px 0; border-bottom:1px solid #e2e8f0;">
+  <a href="{% url 'manifest_detail' m.pk %}" style="flex:1; color:#0b1f4d; text-decoration:none;">
+    <b>Manifest {{ m.pk }}</b><br>
+    <small>{{ m.created_at|date:"d M Y" }} &middot; {{ m.total }} receipt{{ m.total|pluralize }}</small><br>
+    {% if m.total and m.done == m.total %}
+      <small style="color:#16a34a; font-weight:700;">&#10003; Cleared - all {{ m.total }} collected</small>
+    {% else %}
+      <small style="color:#dc2626; font-weight:700;">{{ m.done }} of {{ m.total }} collected</small>
+    {% endif %}
+  </a>
+  <a href="{% url 'pdf_viewer' %}?f={% url 'manifest_staff_pdf' m.pk %}" style="padding:8px 14px; border-radius:999px; background:#f1f5f9; color:#0b1f4d; font-weight:700; text-decoration:none; font-size:.85rem;">PDF</a>
+  <a href="{% url 'manifest_detail' m.pk %}" style="color:#0b1f4d; text-decoration:none; font-size:1.4rem;">&rsaquo;</a>
+</div>
 {% empty %}
-<p>No manifests yet.</p>
+<p>No manifests yet. The first receipt created today will open one.</p>
 {% endfor %}
 {% endblock %}

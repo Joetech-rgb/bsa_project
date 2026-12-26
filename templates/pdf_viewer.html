@@ -14,7 +14,7 @@ p{text-align:center;color:#0b1f4d}
 </style>
 </head>
 <body>
-<header><button id="back">Back</button><button id="share" hidden>Share / Print</button></header>
+<header><button id="back">&lsaquo; Back</button><button id="share" hidden>Share / Print</button></header>
 <main id="pages"><p>Loading...</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -29,7 +29,7 @@ document.getElementById('back').onclick = function () {
   var box = document.getElementById('pages');
   try {
     var f = new URLSearchParams(location.search).get('f') || '';
-    if (!/^\/(admin-panel\/receipts\/manifest\/(\d+\/)?pdf|receipts\/\d+\/pdf|manifests\/\d+\/pdf)\/$/.test(f)) throw 0;
+    if (!/^\/(admin-panel\/receipts\/manifest\/(\d+\/)?pdf|warehouse\/receipts\/manifest\/\d+\/pdf|agent\/manifests\/\d+\/pdf|receipts\/\d+\/pdf|manifests\/\d+\/pdf)\/$/.test(f)) throw 0;
     var res = await fetch(f, {credentials: 'same-origin'});
     if (!res.ok || (res.headers.get('content-type') || '').indexOf('pdf') < 0) throw 0;
     var blob = await res.blob();

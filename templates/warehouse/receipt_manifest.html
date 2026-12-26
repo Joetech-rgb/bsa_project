@@ -46,10 +46,10 @@
     <div class="mf-title" style="color:#14532d;">Manifest {{ created.pk }} created</div>
     <p class="mf-sub">{{ created.receipt_count }} receipt{{ created.receipt_count|pluralize }} saved on {{ created.created_at|date:"d M Y" }} at {{ created.created_at|date:"H:i" }}.</p>
     <div style="margin-top:12px;">
-      <button type="button" class="mf-btn wa" data-share-pdf="{% url 'warehouse:receipt_manifest_file' created.pk %}" data-share-name="BSA_Manifest_{{ created.pk }}.pdf" data-share-text="BSA Door to Door - Manifest {{ created.pk }} ({{ created.receipt_count }} receipts)"><i class="fab fa-whatsapp"></i> Share PDF on WhatsApp</button>
+      <button type="button" class="mf-btn wa" onclick="bsaShareManifest({{ created.pk }})"><i class="fab fa-whatsapp"></i> Send on WhatsApp</button>
     </div>
     <div class="mf-grid">
-      <a class="mf-btn soft small" href="{% url 'warehouse:receipt_manifest_file' created.pk %}" target="_blank" rel="noopener">Open</a>
+      <a class="mf-btn soft small" href="{% url 'pdf_viewer' %}?f={% url 'warehouse:receipt_manifest_file' created.pk %}">Open</a>
       <a class="mf-btn soft small" href="{% url 'warehouse:receipt_manifest_file' created.pk %}?download=1">Download</a>
       <button type="button" class="mf-btn soft small" data-print="{% url 'warehouse:receipt_manifest_file' created.pk %}">Print</button>
     </div>
@@ -88,7 +88,7 @@
       {% for m in manifests %}<option value="{% url 'warehouse:receipt_manifest_file' m.pk %}" data-n="{{ m.pk }}" data-c="{{ m.receipt_count }}">Manifest {{ m.pk }} - {{ m.created_at|date:"d M Y" }} ({{ m.receipt_count }} receipts)</option>{% endfor %}
     </select>
     <div class="mf-grid" style="grid-template-columns:2fr 1fr;">
-      <button type="button" id="mfShareBtn" class="mf-btn wa" data-share-pdf="" data-share-name="" data-share-text=""><i class="fab fa-whatsapp"></i> Share PDF</button>
+      <button type="button" id="mfShareBtn" class="mf-btn wa" onclick="bsaShareManifest(document.getElementById('mfPick').selectedOptions[0].dataset.n)"><i class="fab fa-whatsapp"></i> Send on WhatsApp</button>
       <a id="mfOpenBtn" class="mf-btn soft" href="#" target="_blank" rel="noopener">Open</a>
     </div>
   </div>
@@ -112,10 +112,10 @@
       <div class="mf-top"><span class="mf-no">Manifest {{ m.pk }}</span><span class="mf-pill">{{ m.receipt_count }} receipt{{ m.receipt_count|pluralize }}</span></div>
       <div class="mf-line">{{ m.created_at|date:"d M Y" }} at {{ m.created_at|date:"H:i" }}{% if m.created_by %} by {{ m.created_by.get_full_name|default:m.created_by.username }}{% endif %}</div>
       <div style="margin-top:10px;">
-        <button type="button" class="mf-btn wa small" data-share-pdf="{% url 'warehouse:receipt_manifest_file' m.pk %}" data-share-name="BSA_Manifest_{{ m.pk }}.pdf" data-share-text="BSA Door to Door - Manifest {{ m.pk }} ({{ m.receipt_count }} receipts)"><i class="fab fa-whatsapp"></i> Share PDF</button>
+        <button type="button" class="mf-btn wa small" onclick="bsaShareManifest({{ m.pk }})"><i class="fab fa-whatsapp"></i> Send on WhatsApp</button>
       </div>
       <div class="mf-grid">
-        <a class="mf-btn soft small" href="{% url 'warehouse:receipt_manifest_file' m.pk %}" target="_blank" rel="noopener">Open</a>
+        <a class="mf-btn soft small" href="{% url 'pdf_viewer' %}?f={% url 'warehouse:receipt_manifest_file' m.pk %}">Open</a>
         <a class="mf-btn soft small" href="{% url 'warehouse:receipt_manifest_file' m.pk %}?download=1">Download</a>
         <button type="button" class="mf-btn soft small" data-print="{% url 'warehouse:receipt_manifest_file' m.pk %}">Print</button>
       </div>
@@ -138,6 +138,7 @@
   {% endif %}
 </div>
 
+{% include "admin_panel/_manifest_share.html" %}
 <script src="{% static 'js/share_receipt.js' %}"></script>
 <script>
 (function () {
@@ -146,10 +147,7 @@
     if (!pick) return;
     var o = pick.options[pick.selectedIndex];
     var b = document.getElementById('mfShareBtn');
-    b.setAttribute('data-share-pdf', o.value);
-    b.setAttribute('data-share-name', 'BSA_Manifest_' + o.dataset.n + '.pdf');
-    b.setAttribute('data-share-text', 'BSA Door to Door - Manifest ' + o.dataset.n + ' (' + o.dataset.c + ' receipts)');
-    document.getElementById('mfOpenBtn').href = o.value;
+    document.getElementById('mfOpenBtn').href = '/view/?f=' + o.value;
   }
   if (pick) { pick.addEventListener('change', sync); sync(); }
   document.addEventListener('click', function (e) {
