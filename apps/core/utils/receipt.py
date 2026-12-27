@@ -136,7 +136,7 @@ def _header(styles):
 
     ghana = [
         Paragraph('GHANA TEL:', styles['BSALabel']),
-        Paragraph('+233 24 017 8863', styles['BSABody']),
+        Paragraph('+233240178863', styles['BSABody']),
         Paragraph('+233246220721', styles['BSABody']),
         Paragraph('+233242928912', styles['BSABody']),
         Paragraph('+233240712503', styles['BSABody']),
