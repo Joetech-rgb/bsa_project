@@ -45,10 +45,7 @@ def user_can_view_receipt(user, receipt):
     if user.is_warehouse_user:
         return True
     if user.is_agent_user:
-        if receipt.generated_by_id == user.pk:
-            return True
-        if receipt.shipment.created_by_id == user.pk:
-            return True
+        return True
     return False
 
 
